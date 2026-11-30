@@ -4244,7 +4244,7 @@
           :code $ quote $ defn comp? (x)
             and (struct? x) (&struct:matches? x Component)
           :examples $ []
-          :schema $ quote $ Fn Input (-> Bool) (:generics Input)
+          :schema $ quote $ Fn Input (-> Bool) (:generics Input) (:open :reflect)
         'component-tree $ %{} 'CodeEntry
           :doc "|Expose the inner node in the renderer’s existing nullable tree representation."
           :code $ quote $ defn component-tree (component)
@@ -4258,7 +4258,7 @@
           :code $ quote $ defn shape? (x)
             and (struct? x) (&struct:matches? x Shape)
           :examples $ []
-          :schema $ quote $ Fn Input (-> Bool) (:generics Input)
+          :schema $ quote $ Fn Input (-> Bool) (:generics Input) (:open :reflect)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns quatrefoil.schema
     'quatrefoil.util.core $ %{} 'FileEntry
@@ -4323,6 +4323,7 @@
           :schema $ quote $ Fn M Tag
             -> $ Option Dynamic
             :generics M
+            :open :decode
         'field-or $ %{} 'CodeEntry
           :doc "|Read a field of an untyped map, or default when the map is nil, the key is missing or the value is nil."
           :code $ quote $ defn field-or (value key default)
