@@ -1,6 +1,10 @@
 # Quatrefoil
 
-## 0.3.11 候选 / Calcit 0.47.1
+## 0.3.12 候选 / Calcit 0.52.0
+
+开发和构建请配对 Calcit 与 `@calcit/procs` 0.52.0，重新安装依赖并生成 JS。依赖使用正式 Touch Control 0.0.50、Pointed Prompt 0.0.37、Quaternion 0.2.31 与 JS-FFI 0.2.29；渲染和事件合同保持原有行为。
+
+## 0.3.11 / Calcit 0.47.1
 
 升级时配对正式 Calcit / `@calcit/procs` 0.47.1、Touch Control 0.0.48、Pointed Prompt 0.0.35、Quaternion 0.2.29 和 JS-FFI 0.2.26，重新安装依赖并生成 JS。清理 `either`、冗余空判断与旧类型谓词为闭合名义模式匹配和边界解码（`GeometryAttributeId`、`RenderTree`、`DispatchTarget`、`js-present?`、`Option`），保持原有渲染与事件分发语义。
 
