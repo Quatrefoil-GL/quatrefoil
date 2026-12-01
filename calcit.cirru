@@ -1153,8 +1153,9 @@
           :code $ quote $ defn main-branch-fn (ratio factor)
             [] 0 (* -20 ratio) 0
           :examples $ []
-          :schema $ quote $ Fn Number Dynamic
+          :schema $ quote $ Fn Number T
             -> $ List Number
+            :generics T
         'petal-fn $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn petal-fn (ratio i)
             let
