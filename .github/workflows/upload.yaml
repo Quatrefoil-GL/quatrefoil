@@ -92,7 +92,7 @@ jobs:
 
       - name: Keep unresolved weak types from growing
         env:
-          UNRESOLVED_LIMIT: "46"
+          UNRESOLVED_LIMIT: "45"
         run: |
           set -euo pipefail
           actual="$(calcit calcit.cirru analyze weak-types --summary-only --format json | jq -e '.data.summary.intents.unresolved')"
@@ -149,8 +149,8 @@ jobs:
           yarn build
 
       - name: Upload and verify static assets on COS
-        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-        uses: worktools/cos-upload-action@v1.2.0
+        if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')
+        uses: worktools/cos-upload-action@v1.3.0
         timeout-minutes: 10
         with:
           source-dir: dist
