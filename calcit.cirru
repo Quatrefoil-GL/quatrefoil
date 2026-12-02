@@ -1877,8 +1877,8 @@
         'camera-direction-for $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn camera-direction-for (x y z)
             let
-                v $ unsafe-coerce (new THREE/Vector3 x y z) ThreeVector3Host
-                camera $ unsafe-coerce @*global-camera ThreeCameraHost
+                v $ js-cast (new THREE/Vector3 x y z) ThreeVector3Host
+                camera $ js-cast @*global-camera ThreeCameraHost
               .!applyQuaternion v $ .-quaternion camera
               v3 (.-x v) (.-y v) (.-z v)
           :examples $ []
