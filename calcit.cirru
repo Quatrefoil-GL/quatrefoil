@@ -1276,11 +1276,9 @@
           :examples $ []
           :schema $ quote $ Fn Input (-> Number) (:generics Input) (:features :js-ffi)
         'load-gltf! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn load-gltf! (loader url on-load on-progress on-error)
-            .!load (unsafe-coerce loader GltfLoaderHost) url on-load on-progress on-error
-            , &unit
+          :code $ quote $ defn load-gltf! (loader url on-load on-progress on-error) (.!load loader url on-load on-progress on-error) &unit
           :examples $ []
-          :schema $ quote $ Fn Dynamic String
+          :schema $ quote $ Fn GltfLoaderHost String
             Fn Dynamic $ -> Dynamic
             Fn Dynamic $ -> Dynamic
             Fn Dynamic $ -> Dynamic
@@ -1332,15 +1330,13 @@
           :examples $ []
           :schema $ quote $ Fn DracoLoaderHost String (-> Unit) (:features :js-ffi)
         'set-draco-loader! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn set-draco-loader! (loader draco-loader)
-            .!setDRACOLoader (unsafe-coerce loader GltfLoaderHost) draco-loader
-            , &unit
+          :code $ quote $ defn set-draco-loader! (loader draco-loader) (.!setDRACOLoader loader draco-loader) &unit
           :examples $ []
-          :schema $ quote $ Fn Dynamic Dynamic (-> Unit) (:features :js-ffi)
+          :schema $ quote $ Fn GltfLoaderHost Dynamic (-> Unit) (:features :js-ffi)
         'start-loading-sakura! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn start-loading-sakura! ()
             let
-                loader $ new GLTFLoader
+                loader $ js-cast (new GLTFLoader) GltfLoaderHost
                 dracoLoader $ js-cast (new DRACOLoader) DracoLoaderHost
               set-decoder-path! dracoLoader |https://cdn.tiye.me/gltf/
               set-draco-loader! loader dracoLoader
