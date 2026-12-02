@@ -3656,7 +3656,7 @@
           :schema $ quote $ Fn (-> JsObject) (:features :js-ffi)
         'mesh-line-set-points! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn mesh-line-set-points! (g points)
-            .!setPoints (unsafe-coerce g MeshLineGeometryHost) points
+            .!setPoints (js-cast g MeshLineGeometryHost) points
             , &unit
           :examples $ []
           :schema $ quote $ Fn Dynamic Dynamic (-> Unit) (:features :js-ffi)
