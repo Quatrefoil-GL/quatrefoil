@@ -2,7 +2,7 @@
 
 ## 0.3.14 候选 / Calcit 0.58.2
 
-开发和构建请配对正式 Calcit 与 `@calcit/procs` 0.58.2，重新安装依赖并生成 JS。依赖使用正式 Touch Control 0.0.52、Pointed Prompt 0.0.39、Quaternion 0.2.33 和 JS-FFI 0.2.34；渲染和事件合同保持。
+开发和构建请配对正式 Calcit 与 `@calcit/procs` 0.58.2，重新安装依赖并生成 JS。依赖使用正式 Touch Control 0.0.52、Pointed Prompt 0.0.39、Quaternion 0.2.36 和 JS-FFI 0.2.34；渲染和事件合同保持。
 
 ## 0.3.13 候选 / Calcit 0.53.0
 
