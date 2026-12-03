@@ -2191,7 +2191,7 @@
                     objects $ let
                         children $ js-array
                         collect! $ fn (x)
-                          .!push (unsafe-coerce children CoreJsArrayHost) x
+                          .!push (js-cast children CoreJsArrayHost) x
                       collect-children @*global-scene collect!
                       , children
                     intersects $ .filter
