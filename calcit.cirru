@@ -4298,8 +4298,8 @@
         'collect-children $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn collect-children (element collect!)
             .!forEach
-              unsafe-coerce
-                .-children $ unsafe-coerce element ObjectChildrenHost
+              js-cast
+                .-children $ js-cast element ObjectChildrenHost
                 , JsIterableHost
               fn (child idx _) (; js/console.log |Child: child) (collect! child) (collect-children child collect!)
             , &unit
