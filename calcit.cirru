@@ -2859,6 +2859,24 @@
         'GeometryAttributeId $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defunion GeometryAttributeId String Tag Symbol Number Bool
           :examples $ []
+        'GeometryAttributeWriter $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ deftrait GeometryAttributeWriter
+            .setAttribute $ Fn GeometryAttributeWriter String Dynamic $ -> Unit
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+          :schema $ quote Trait
+        'GeometryIndexWriter $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ deftrait GeometryIndexWriter
+            .setIndex $ Fn GeometryIndexWriter Dynamic $ -> Unit
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+          :schema $ quote Trait
+        'GeometryNormalComputer $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ deftrait GeometryNormalComputer
+            .computeVertexNormals $ Fn GeometryNormalComputer $ -> Unit
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+          :schema $ quote Trait
         'IntersectionHost $ %{} 'CodeEntry (:doc |)
           :code $ quote $ deftrait IntersectionHost (:object 'JsObject)
           :examples $ []
@@ -3595,13 +3613,13 @@
           :schema $ quote JsObject
         'geometry-compute-normals! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn geometry-compute-normals! (g)
-            .!computeVertexNormals $ unsafe-coerce g BufferGeometryHost
+            .!computeVertexNormals $ js-cast g 'GeometryNormalComputer
             , &unit
           :examples $ []
           :schema $ quote $ Fn Dynamic (-> Unit) (:features :js-ffi)
         'geometry-set-attribute! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn geometry-set-attribute! (g name attr)
-            .!setAttribute (unsafe-coerce g BufferGeometryHost) name attr
+            .!setAttribute (js-cast g 'GeometryAttributeWriter) name attr
             , &unit
           :examples $ []
           :schema $ quote $ Fn Dynamic String Dynamic (-> Unit) (:features :js-ffi)
@@ -3612,7 +3630,7 @@
           :schema $ quote $ Fn JsObject JsObject (-> JsObject) (:features :js-ffi)
         'geometry-set-index! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn geometry-set-index! (g indices)
-            .!setIndex (unsafe-coerce g BufferGeometryHost) indices
+            .!setIndex (js-cast g 'GeometryIndexWriter) indices
             , &unit
           :examples $ []
           :schema $ quote $ Fn Dynamic Dynamic (-> Unit) (:features :js-ffi)
