@@ -1285,7 +1285,7 @@
             -> Unit
             :features :js-ffi
         'main! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn main! () (load-console-formatter!) (inject-tree-methods) (start-loading-sakura!)
+          :code $ quote $ defn main! () (calcit.js/load-console-formatter!) (inject-tree-methods) (start-loading-sakura!)
             set-perspective-camera! $ {} (:fov 50) (:near 0.1) (:far 10)
               :position $ v3 0 1.6 1
               :aspect $ /
@@ -1294,14 +1294,14 @@
             let
                 canvas-el $ js/document.querySelector |canvas
               init-renderer! canvas-el $ {} (:background 0x110022) (:shadow-map? true)
-                ; :composer-passes $ [] $ new UnrealBloomPass
-                  new THREE/Vector2
+                ; :composer-passes $ [] $ calcit.js/new UnrealBloomPass
+                  calcit.js/new THREE/Vector2
                     js-number $ .-innerWidth $ js-cast js/window 'quatrefoil.util.core/WindowMetricsHost
                     js-number $ .-innerHeight $ js-cast js/window 'quatrefoil.util.core/WindowMetricsHost
                   , 1.5 0.4 0.85
             render-app!
             add-watch! *store :changes $ fn (store prev) (render-app!) &unit
-            set! js/window.onkeydown handle-key-event
+            calcit.js/set! js/window.onkeydown handle-key-event
             render-control!
             handle-control-events
             init-controls!
@@ -1315,7 +1315,7 @@
               do (hud! |ok~ nil) (clear-cache!) (clear-control-loop!) (handle-control-events) (remove-watch! *store :changes)
                 add-watch! *store :changes $ fn (store prev) (render-app!) &unit
                 render-app!
-                set! js/window.onkeydown handle-key-event
+                calcit.js/set! js/window.onkeydown handle-key-event
                 println "|Code updated."
             , &unit
           :examples $ []
@@ -1336,8 +1336,8 @@
         'start-loading-sakura! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn start-loading-sakura! ()
             let
-                loader $ js-cast (new GLTFLoader) GltfLoaderHost
-                dracoLoader $ js-cast (new DRACOLoader) DracoLoaderHost
+                loader $ js-cast (calcit.js/new GLTFLoader) GltfLoaderHost
+                dracoLoader $ js-cast (calcit.js/new DRACOLoader) DracoLoaderHost
               set-decoder-path! dracoLoader |https://cdn.tiye.me/gltf/
               set-draco-loader! loader dracoLoader
               load-gltf! loader |https://cdn.tiye.me/gltf/fantasy_sakura/scene.gltf
@@ -1873,7 +1873,7 @@
         'camera-direction-for $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn camera-direction-for (x y z)
             let
-                v $ js-cast (new THREE/Vector3 x y z) ThreeVector3Host
+                v $ js-cast (calcit.js/new THREE/Vector3 x y z) ThreeVector3Host
                 camera $ js-cast @*global-camera ThreeCameraHost
               .!applyQuaternion v $ .-quaternion camera
               v3 (.-x v) (.-y v) (.-z v)
@@ -1905,12 +1905,12 @@
           :schema $ quote $ Fn T (-> T) (:generics T) (:features :js-ffi)
         'gamepad-axis-value $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn gamepad-axis-value (axes index)
-            js-number $ aget axes index
+            js-number $ calcit.js/aget axes index
           :examples $ []
           :schema $ quote $ Fn GamepadCollectionHost Number (-> Number) (:features :js-ffi)
         'gamepad-button-value $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn gamepad-button-value (buttons index)
-            js-number $ .-value $ js-cast (aget buttons index) 'quatrefoil.core/GamepadButtonHost
+            js-number $ .-value $ js-cast (calcit.js/aget buttons index) 'quatrefoil.core/GamepadButtonHost
           :examples $ []
           :schema $ quote $ Fn GamepadCollectionHost Number (-> Number) (:features :js-ffi)
         'half-pi $ %{} 'CodeEntry (:doc |)
@@ -2029,11 +2029,11 @@
           :doc "|Convert HSLuv to a Three.js numeric color using all three RGB channels."
           :code $ quote $ defn hsluvx (h c l)
             let
-                color $ js-cast (new THREE/Color) quatrefoil.core/ThreeColorHost
-                conv $ js-cast (new Hsluv) quatrefoil.core/HsluvHost
-              set! (.-hsluv_h conv) h
-              set! (.-hsluv_s conv) c
-              set! (.-hsluv_l conv) l
+                color $ js-cast (calcit.js/new THREE/Color) quatrefoil.core/ThreeColorHost
+                conv $ js-cast (calcit.js/new Hsluv) quatrefoil.core/HsluvHost
+              calcit.js/set! (.-hsluv_h conv) h
+              calcit.js/set! (.-hsluv_s conv) c
+              calcit.js/set! (.-hsluv_l conv) l
               .!hsluvToRgb conv
               .!setRGB color (.-rgb_r conv) (.-rgb_g conv) (.-rgb_b conv)
               quatrefoil.util.core/require-decoded $ try-decode-map-as (.!getHex color) Number
@@ -2043,7 +2043,7 @@
           :doc "|Convert degree/percentage HSL using the original Three.Color algorithm; check host capabilities and the getHex Number result at this boundary."
           :code $ quote $ defn hslx (h s l)
             let
-                c $ js-cast (new THREE/Color) 'quatrefoil.core/ThreeColorHost
+                c $ js-cast (calcit.js/new THREE/Color) 'quatrefoil.core/ThreeColorHost
               .!setHSL c (/ h 360) (/ s 100) (/ l 100)
               quatrefoil.util.core/require-decoded $ try-decode-map-as (.!getHex c) 'Number
           :examples $ []
@@ -2060,16 +2060,16 @@
                 ctrl-grip-1 $ js-cast (.!getControllerGrip xr 1) 'quatrefoil.core/Object3DGroupHost
                 hand-0 $ js-cast (.!getHand xr 0) 'quatrefoil.core/Object3DGroupHost
                 hand-1 $ js-cast (.!getHand xr 1) 'quatrefoil.core/Object3DGroupHost
-                controllerModelFactory $ js-cast (new XRControllerModelFactory) 'quatrefoil.core/ControllerModelFactoryHost
-                handModelFactory $ js-cast (new XRHandModelFactory) 'quatrefoil.core/HandModelFactoryHost
+                controllerModelFactory $ js-cast (calcit.js/new XRControllerModelFactory) 'quatrefoil.core/ControllerModelFactoryHost
+                handModelFactory $ js-cast (calcit.js/new XRHandModelFactory) 'quatrefoil.core/HandModelFactoryHost
                 line-geo $ .!setFromPoints
-                  js-cast (new THREE/BufferGeometry) 'quatrefoil.core/CoreBufferGeometryHost
-                  js-array (new THREE/Vector3 0 0 0) (new THREE/Vector3 0 0 -1)
-                line $ js-cast (new THREE/Line line-geo) 'quatrefoil.core/Object3DGroupHost
+                  js-cast (calcit.js/new THREE/BufferGeometry) 'quatrefoil.core/CoreBufferGeometryHost
+                  calcit.js/js-array (calcit.js/new THREE/Vector3 0 0 0) (calcit.js/new THREE/Vector3 0 0 -1)
+                line $ js-cast (calcit.js/new THREE/Line line-geo) 'quatrefoil.core/Object3DGroupHost
               js-ffi.browser/append-child!
                 .unwrap $ js-ffi.browser/document-body
                 js-ffi.browser/element-host $ .!createButton VRButton renderer $ js-object
-                  :requiredFeatures $ js-array |hand-tracking
+                  :requiredFeatures $ calcit.js/js-array |hand-tracking
               .!add ctrl-grip-0 $ .!createControllerModel controllerModelFactory ctrl-grip-0
               .!add ctrl-grip-1 $ .!createControllerModel controllerModelFactory ctrl-grip-1
               .!add hand-0 $ .!createHandModel handModelFactory hand-0
@@ -2080,8 +2080,8 @@
               .!add scene ctrl-grip-1
               .!add scene hand-0
               .!add scene hand-1
-              set! (.-name line) |line
-              set!
+              calcit.js/set! (.-name line) |line
+              calcit.js/set!
                 .-z $ .-scale line
                 , 5
               .!add ctrl-0 $ .!clone line
@@ -2092,18 +2092,18 @@
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'init-renderer! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn init-renderer! (canvas-el options) (.!init RectAreaLightUniformsLib)
-            reset! *global-renderer $ new THREE/WebGLRenderer $ js-object (:canvas canvas-el) (:antialias true)
-            set!
+            reset! *global-renderer $ calcit.js/new THREE/WebGLRenderer $ js-object (:canvas canvas-el) (:antialias true)
+            calcit.js/set!
               .-enabled $ .-xr $ js-cast @*global-renderer 'quatrefoil.core/RendererXrHost
               , true
             ; if (:shadow-map? options)
               &let
                 m $ -> @*global-renderer .-shadowMap
-                -> m .-enabled $ set! true
-                -> m .-type $ set! THREE/VSMShadowMap
-            ; reset! *global-composer $ new EffectComposer @*global-renderer
+                -> m .-enabled $ calcit.js/set! true
+                -> m .-type $ calcit.js/set! THREE/VSMShadowMap
+            ; reset! *global-composer $ calcit.js/new EffectComposer @*global-renderer
             ; let
-              (render-scene (new RenderPass @*global-scene @*global-camera))
+              (render-scene (calcit.js/new RenderPass @*global-scene @*global-camera))
               .!addPass @*global-composer render-scene
             ; &doseq
               pass $ either (:composer-passes options) ([])
@@ -2111,8 +2111,8 @@
             if
               .some? $ quatrefoil.util.core/field-option options :background
               .!setClearColor @*global-renderer (quatrefoil.util.core/require-field options :background) 1
-            ; set! (.-physicallyCorrectLights @*global-renderer) true
-            ; set! (.-gammaFactor @*global-renderer) 22
+            ; calcit.js/set! (.-physicallyCorrectLights @*global-renderer) true
+            ; calcit.js/set! (.-gammaFactor @*global-renderer) 22
             .!setPixelRatio @*global-renderer $ let
                 dpr $ .-devicePixelRatio $ js-cast js/window 'quatrefoil.util.core/WindowMetricsHost
               if (js-present? dpr) (js-number dpr) 1
@@ -2160,7 +2160,7 @@
                 js/console.log |resize
                   .-innerWidth $ js-cast js/window 'quatrefoil.util.core/WindowMetricsHost
                   .-innerHeight $ js-cast js/window 'quatrefoil.util.core/WindowMetricsHost
-                set!
+                calcit.js/set!
                   .-aspect $ js-cast @*global-camera 'quatrefoil.core/PerspectiveCameraHost
                   /
                     js-number $ .-innerWidth $ js-cast js/window 'quatrefoil.util.core/WindowMetricsHost
@@ -2185,11 +2185,11 @@
           :code $ quote $ defn listen-on-controller! (controller)
             let
                 controller-host $ js-cast controller $ quote quatrefoil.core/ControllerRayHost
-                raycaster $ js-cast (new THREE/Raycaster) (quote quatrefoil.core/ControllerRaycasterHost)
+                raycaster $ js-cast (calcit.js/new THREE/Raycaster) (quote quatrefoil.core/ControllerRaycasterHost)
               .!addEventListener controller-host |selectstart $ fn (event) (.setFromXRController raycaster controller-host)
                 let
                     objects $ let
-                        children $ js-array
+                        children $ calcit.js/js-array
                         collect! $ fn (x)
                           .!push (js-cast children CoreJsArrayHost) x
                       collect-children @*global-scene collect!
@@ -2197,7 +2197,7 @@
                     intersects $ .filter
                       js-cast (.intersectObjects raycaster objects) (quote quatrefoil.dsl.object3d-dom/JsArrayHost)
                       , quatrefoil.dsl.object3d-dom/interactive-hit?
-                    target $ aget intersects 0
+                    target $ calcit.js/aget intersects 0
                   if (js-present? target) (call-event-on-target! target event)
                 , &unit
               , &unit
@@ -2223,9 +2223,9 @@
                         js-number $ .-z position
                         , dz
                     ; println ([] x0 y0 z0) |=> $ [] dx dy dz
-                    set! (.-x position) x
-                    set! (.-y position) y
-                    set! (.-z position) z
+                    calcit.js/set! (.-x position) x
+                    calcit.js/set! (.-y position) y
+                    calcit.js/set! (.-z position) z
                     .!lookAt camera $ new-lookat-point
                     .!render @*global-renderer @*global-scene @*global-camera
                     , &unit
@@ -2247,7 +2247,7 @@
                 z2 $ &+
                   js-number $ .-z position
                   &* -4 $ sin @*viewer-angle
-              new THREE/Vector3 x2 y2 z2
+              calcit.js/new THREE/Vector3 x2 y2 z2
           :examples $ []
           :schema $ quote $ Fn (-> JsObject) (:features :js-ffi :state)
         'read-input $ %{} 'CodeEntry (:doc |)
@@ -2461,9 +2461,9 @@
                         z $ &+
                           js-number $ .-z position
                           / dz 10
-                      set! (.-x position) x
-                      set! (.-y position) y
-                      set! (.-z position) z
+                      calcit.js/set! (.-x position) x
+                      calcit.js/set! (.-y position) y
+                      calcit.js/set! (.-z position) z
                       .!lookAt camera $ new-lookat-point
                       .!render @*global-renderer @*global-scene @*global-camera
                     , &unit
@@ -2473,7 +2473,7 @@
           :schema $ quote $ Fn CameraControl (-> Unit) (:features :io :js-ffi :state)
         'xr-input-source-at $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn xr-input-source-at (session index)
-            aget (.-inputSources session) index
+            calcit.js/aget (.-inputSources session) index
           :examples $ []
           :schema $ quote $ Fn XRSessionHost Number
             -> $ JsNullish JsObject
@@ -2981,7 +2981,7 @@
                     &doseq (entry children)
                       let[] (child-key child) entry $ .!addBy object3d child-key child
                     , object3d
-              new THREE/Object3D
+              calcit.js/new THREE/Object3D
           :examples $ []
           :schema $ quote $ Fn (List Number) (JsNullish quatrefoil.schema/RenderTree) (-> Dynamic) (:features :js-ffi :state)
         'call-event-on-target! $ %{} 'CodeEntry (:doc |)
@@ -3010,7 +3010,7 @@
             let
                 color $ quatrefoil.util.core/field-or params :color 0xffffff
                 intensity $ quatrefoil.util.core/field-or params :intensity 1
-                object3d $ new THREE/AmbientLight color intensity
+                object3d $ calcit.js/new THREE/AmbientLight color intensity
               set-position! object3d position
               ; js/console.log |Light: object3d
               , object3d
@@ -3019,20 +3019,20 @@
         'create-box-element $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn create-box-element (params position rotation scale material event coord)
             let
-                geometry $ new THREE/BoxGeometry (quatrefoil.util.core/field-or params :width 1) (quatrefoil.util.core/field-or params :height 1) (quatrefoil.util.core/field-or params :depth 1)
-                object3d $ new THREE/Mesh geometry $ create-material material
+                geometry $ calcit.js/new THREE/BoxGeometry (quatrefoil.util.core/field-or params :width 1) (quatrefoil.util.core/field-or params :height 1) (quatrefoil.util.core/field-or params :depth 1)
+                object3d $ calcit.js/new THREE/Mesh geometry $ create-material material
                 metadata-object $ unsafe-coerce object3d 'quatrefoil.dsl.object3d-dom/ObjectMetadataHost
               set-position! object3d position
               set-rotation! object3d rotation
               set-scale! object3d scale
-              set!
+              calcit.js/set!
                 .-castShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
-              set!
+              calcit.js/set!
                 .-receiveShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
-              set! (.-coord metadata-object) coord
-              set! (.-event metadata-object) event
+              calcit.js/set! (.-coord metadata-object) coord
+              calcit.js/set! (.-event metadata-object) event
               , object3d
           :examples $ []
           :schema $ quote $ Fn Dynamic (Option quatrefoil.schema/Vec3Value)
@@ -3042,30 +3042,30 @@
         'create-buffer-object-element $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn create-buffer-object-element (params position rotation scale material)
             let
-                vertices $ new js/Float32Array $ to-js-data
+                vertices $ calcit.js/new js/Float32Array $ calcit.js/to-js-data
                   quatrefoil.util.core/require-decoded $ try-decode-map-as
                     quatrefoil.util.core/field-or params :vertices $ []
                     List Number
                   {} $ :js-array true
-                indices $ to-js-data
+                indices $ calcit.js/to-js-data
                   quatrefoil.util.core/require-decoded $ try-decode-map-as
                     quatrefoil.util.core/field-or params :indices $ []
                     List Number
                   {} $ :js-array true
-                geometry $ new THREE/BufferGeometry
+                geometry $ calcit.js/new THREE/BufferGeometry
                 object3d $ do
-                  geometry-set-attribute! geometry |position $ new THREE/BufferAttribute vertices 3
+                  geometry-set-attribute! geometry |position $ calcit.js/new THREE/BufferAttribute vertices 3
                   if
                     >
                       js-number $ .-length $ js-cast indices 'quatrefoil.dsl.object3d-dom/ArrayLengthHost
                       , 0
                     geometry-set-index! geometry indices
                   geometry-compute-normals! geometry
-                  new THREE/Mesh geometry $ create-material material
-              set!
+                  calcit.js/new THREE/Mesh geometry $ create-material material
+              calcit.js/set!
                 .-castShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
-              set!
+              calcit.js/set!
                 .-receiveShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
               set-position! object3d position
@@ -3082,11 +3082,11 @@
             let
                 color $ quatrefoil.util.core/field-or params :color 0xffffff
                 intensity $ quatrefoil.util.core/field-or params :intensity 1
-                object3d $ new THREE/DirectionalLight color intensity
-              set!
+                object3d $ calcit.js/new THREE/DirectionalLight color intensity
+              calcit.js/set!
                 .-castShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
-              set!
+              calcit.js/set!
                 .-bias $ js-cast
                   .-shadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowLightHost
                   , 'quatrefoil.dsl.object3d-dom/LightShadowHost
@@ -3099,7 +3099,7 @@
         'create-group-element $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn create-group-element (params position rotation scale)
             let
-                object3d $ new THREE/Group
+                object3d $ calcit.js/new THREE/Group
               set-position! object3d position
               set-rotation! object3d rotation
               set-scale! object3d scale
@@ -3114,14 +3114,14 @@
           :code $ quote $ defn create-line-element (params position rotation scale material)
             let
                 points $ &let
-                  ps $ js-array
+                  ps $ calcit.js/js-array
                   &doseq
                     p $ quatrefoil.util.core/require-decoded $ try-decode-map-as (quatrefoil.util.core/require-field params :points)
                       List $ List Number
                     push-array! ps $ vector3-from-list p
                   , ps
-                geometry $ geometry-set-from-points (new THREE/BufferGeometry) points
-                object3d $ new THREE/Line geometry $ create-material material
+                geometry $ geometry-set-from-points (calcit.js/new THREE/BufferGeometry) points
+                object3d $ calcit.js/new THREE/Line geometry $ create-material material
               set-position! object3d position
               set-rotation! object3d rotation
               set-scale! object3d scale
@@ -3135,7 +3135,7 @@
           :code $ quote $ defn create-line-segments-element (params position rotation scale material)
             let
                 points $ &let
-                  ps $ js-array
+                  ps $ calcit.js/js-array
                   if
                     .some? $ quatrefoil.util.core/field-option params :segments
                     &doseq
@@ -3151,8 +3151,8 @@
                         List $ List Number
                       push-array! ps $ vector3-from-list p
                   , ps
-                geometry $ geometry-set-from-points (new THREE/BufferGeometry) points
-                object3d $ new THREE/LineSegments geometry $ create-material material
+                geometry $ geometry-set-from-points (calcit.js/new THREE/BufferGeometry) points
+                object3d $ calcit.js/new THREE/LineSegments geometry $ create-material material
               set-position! object3d position
               set-rotation! object3d rotation
               set-scale! object3d scale
@@ -3166,18 +3166,18 @@
           :code $ quote $ defn create-material (material)
             &let
               m $ match (quatrefoil.util.core/field-or material :kind :unknown)
-                :line-basic $ new THREE/LineBasicMaterial $ to-js-data (dissoc material :kind)
-                :line-dashed $ new THREE/LineDashedMaterial $ to-js-data (dissoc material :kind)
-                :mesh-basic $ new THREE/MeshBasicMaterial $ to-js-data (dissoc material :kind)
-                :mesh-lambert $ new THREE/MeshLambertMaterial $ to-js-data (dissoc material :kind)
-                :mesh-standard $ new THREE/MeshStandardMaterial $ to-js-data (dissoc material :kind)
-                :mesh-line $ new MeshLineMaterial $ to-js-data (dissoc material :kind)
-                :raw-shader $ new THREE/RawShaderMaterial $ let
-                    options $ to-js-data $ dissoc material :kind
+                :line-basic $ calcit.js/new THREE/LineBasicMaterial $ calcit.js/to-js-data (dissoc material :kind)
+                :line-dashed $ calcit.js/new THREE/LineDashedMaterial $ calcit.js/to-js-data (dissoc material :kind)
+                :mesh-basic $ calcit.js/new THREE/MeshBasicMaterial $ calcit.js/to-js-data (dissoc material :kind)
+                :mesh-lambert $ calcit.js/new THREE/MeshLambertMaterial $ calcit.js/to-js-data (dissoc material :kind)
+                :mesh-standard $ calcit.js/new THREE/MeshStandardMaterial $ calcit.js/to-js-data (dissoc material :kind)
+                :mesh-line $ calcit.js/new MeshLineMaterial $ calcit.js/to-js-data (dissoc material :kind)
+                :raw-shader $ calcit.js/new THREE/RawShaderMaterial $ let
+                    options $ calcit.js/to-js-data $ dissoc material :kind
                   , options
                 _ $ do (js/console.warn "|Unknown material:" material)
-                  new THREE/LineBasicMaterial $ to-js-data $ dissoc material :kind
-              set!
+                  calcit.js/new THREE/LineBasicMaterial $ calcit.js/to-js-data $ dissoc material :kind
+              calcit.js/set!
                 .-side $ js-cast m 'quatrefoil.dsl.object3d-dom/MaterialSideHost
                 quatrefoil.util.core/require-decoded $ try-decode-map-as THREE/DoubleSide 'Number
               , m
@@ -3187,21 +3187,21 @@
           :code $ quote $ defn create-mesh-line-element (params position rotation scale material)
             let
                 points $ &let
-                  ps $ js-array
+                  ps $ calcit.js/js-array
                   &doseq
                     p $ quatrefoil.util.core/require-decoded $ try-decode-map-as (quatrefoil.util.core/require-field params :points)
                       List $ List Number
                     push-array! ps $ vector3-from-list p
                   , ps
                 geometry $ let
-                    g $ new MeshLineGeometry
+                    g $ calcit.js/new MeshLineGeometry
                   mesh-line-set-points! g points
                   , g
-                object3d $ new THREE/Mesh geometry $ create-material material
+                object3d $ calcit.js/new THREE/Mesh geometry $ create-material material
               set-position! object3d position
               set-rotation! object3d rotation
               set-scale! object3d scale
-              set!
+              calcit.js/set!
                 .-raycast $ js-cast object3d 'quatrefoil.dsl.object3d-dom/MeshRaycastHost
                 unsafe-coerce raycast $ Fn JsObject quatrefoil.dsl.object3d-dom/JsArrayHost $ -> Unit
               , object3d
@@ -3218,17 +3218,17 @@
                 data $ quatrefoil.util.core/field-option params :data
                 slices $ quatrefoil.util.core/field-or params :slices 10
                 stacks $ quatrefoil.util.core/field-or params :stacks 10
-                geometry $ new ParametricGeometry
+                geometry $ calcit.js/new ParametricGeometry
                   fn (u v target)
                     let[] (x y z)
                       quatrefoil.util.core/require-decoded $ try-decode-map-as (func u v data) (List Number)
                       .set (js-cast target 'quatrefoil.dsl.object3d-dom/AxisSetterHost) x y z
                   , slices stacks
-                object3d $ new THREE/Mesh geometry $ create-material material
-              set!
+                object3d $ calcit.js/new THREE/Mesh geometry $ create-material material
+              calcit.js/set!
                 .-castShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
-              set!
+              calcit.js/set!
                 .-receiveShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
               set-position! object3d position
@@ -3243,8 +3243,8 @@
         'create-plane-reflector $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn create-plane-reflector (params position rotation scale)
             let
-                geometry $ new THREE/PlaneGeometry (quatrefoil.util.core/field-or params :width 80) (quatrefoil.util.core/field-or params :height 80)
-                object3d $ new Reflector geometry $ js-object
+                geometry $ calcit.js/new THREE/PlaneGeometry (quatrefoil.util.core/field-or params :width 80) (quatrefoil.util.core/field-or params :height 80)
+                object3d $ calcit.js/new Reflector geometry $ js-object
                   |clipBias $ quatrefoil.util.core/field-or params :clip-bias 0.003
                   |textureWidth $ *
                     js-number $ .-innerWidth $ js-cast js/window 'quatrefoil.util.core/WindowMetricsHost
@@ -3269,12 +3269,12 @@
                 color $ quatrefoil.util.core/field-or params :color 0xffffff
                 intensity $ quatrefoil.util.core/field-or params :intensity 1
                 distance $ quatrefoil.util.core/field-or params :distance 0
-                object3d $ new THREE/PointLight color intensity distance
-              set!
+                object3d $ calcit.js/new THREE/PointLight color intensity distance
+              calcit.js/set!
                 .-castShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
               set-position! object3d position
-              set!
+              calcit.js/set!
                 .-bias $ js-cast
                   .-shadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowLightHost
                   , 'quatrefoil.dsl.object3d-dom/LightShadowHost
@@ -3286,22 +3286,22 @@
         'create-polyhedron-element $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn create-polyhedron-element (params position rotation scale material)
             let
-                vertices $ to-js-data
+                vertices $ calcit.js/to-js-data
                   concat & $ quatrefoil.util.core/require-decoded $ try-decode-map-as (quatrefoil.util.core/require-field params :vertices)
                     List $ List Number
                   {} $ :js-array true
-                indices $ to-js-data
+                indices $ calcit.js/to-js-data
                   concat & $ quatrefoil.util.core/require-decoded $ try-decode-map-as (quatrefoil.util.core/require-field params :indices)
                     List $ List Number
                   {} $ :js-array true
                 radius $ quatrefoil.util.core/field-or params :radius 1
                 detail $ quatrefoil.util.core/field-or params :detail 0
-                geometry $ new THREE/PolyhedronGeometry vertices indices radius detail
-                object3d $ new THREE/Mesh geometry $ create-material material
-              set!
+                geometry $ calcit.js/new THREE/PolyhedronGeometry vertices indices radius detail
+                object3d $ calcit.js/new THREE/Mesh geometry $ create-material material
+              calcit.js/set!
                 .-castShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
-              set!
+              calcit.js/set!
                 .-receiveShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
               set-position! object3d position
@@ -3321,20 +3321,20 @@
                 width $ quatrefoil.util.core/field-or params :width 10
                 height $ quatrefoil.util.core/field-or params :height 10
                 look-at $ quatrefoil.util.core/require-field params :look-at
-                object3d $ new THREE/RectAreaLight color intensity width height
+                object3d $ calcit.js/new THREE/RectAreaLight color intensity width height
               let
                   coordinates $ quatrefoil.util.core/require-decoded $ try-decode-map-as look-at (List Number)
                 .lookAt (three-object object3d)
                   .unwrap $ nth coordinates 0
                   .unwrap $ nth coordinates 1
                   .unwrap $ nth coordinates 2
-              set!
+              calcit.js/set!
                 .-castShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
               set-position! object3d position
               set-rotation! object3d rotation
               ; js/console.log "|Area Light:" object3d
-              .!add (three-object object3d) (new RectAreaLightHelper object3d)
+              .!add (three-object object3d) (calcit.js/new RectAreaLightHelper object3d)
               , object3d
           :examples $ []
           :schema $ quote $ Fn Dynamic (Option quatrefoil.schema/Vec3Value)
@@ -3344,20 +3344,20 @@
         'create-shader-mesh $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn create-shader-mesh (attributes params position rotation scale material)
             let
-                vertices $ new js/Float32Array $ to-js-data
+                vertices $ calcit.js/new js/Float32Array $ calcit.js/to-js-data
                   quatrefoil.util.core/require-decoded $ try-decode-map-as
                     quatrefoil.util.core/field-or params :vertices $ []
                     List Number
                   {} $ :js-array true
                 geometry $ let
-                    g $ new THREE/BufferGeometry
+                    g $ calcit.js/new THREE/BufferGeometry
                   set-geometry-attributes! g attributes
                   , g
-                object3d $ new THREE/Mesh geometry $ create-material material
-              set!
+                object3d $ calcit.js/new THREE/Mesh geometry $ create-material material
+              calcit.js/set!
                 .-castShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
-              set!
+              calcit.js/set!
                 .-receiveShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
               set-position! object3d position
@@ -3403,24 +3403,24 @@
                 :buffer-object $ create-buffer-object-element params position rotation scale material
                 :shader-mesh $ create-shader-mesh (quatrefoil.util.core/require-field element :attributes) params position rotation scale material
                 :some-object $ create-some-object params position rotation scale material
-                _ $ do (js/console.warn "|Unknown element" element) (new THREE/Object3D)
+                _ $ do (js/console.warn "|Unknown element" element) (calcit.js/new THREE/Object3D)
           :examples $ []
           :schema $ quote $ Fn Dynamic (List Number) (-> Dynamic) (:features :js-ffi :state)
         'create-shape-element $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn create-shape-element (params position rotation scale material)
             let
                 shape-2d $ &let
-                  s $ new THREE/Shape
+                  s $ calcit.js/new THREE/Shape
                   &doseq
                     op $ quatrefoil.util.core/field-or params :path $ []
                     write-shape-path! s op
                   , s
-                geometry $ new THREE/ShapeGeometry shape-2d
-                object3d $ new THREE/Mesh geometry $ create-material material
-              set!
+                geometry $ calcit.js/new THREE/ShapeGeometry shape-2d
+                object3d $ calcit.js/new THREE/Mesh geometry $ create-material material
+              calcit.js/set!
                 .-castShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
-              set!
+              calcit.js/set!
                 .-receiveShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
               set-position! object3d position
@@ -3435,7 +3435,7 @@
         'create-some-object $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn create-some-object (params position rotation scale material)
             let
-                object3d $ new THREE/Object3D
+                object3d $ calcit.js/new THREE/Object3D
                 obj $ match
                   try-decode-map-as (quatrefoil.util.core/require-field params :key) 'Tag
                   (:ok asset-key) (get @*loaded-objects asset-key)
@@ -3443,10 +3443,10 @@
               set-position! object3d position
               set-rotation! object3d rotation
               set-scale! object3d scale
-              set!
+              calcit.js/set!
                 .-castShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
-              set!
+              calcit.js/set!
                 .-receiveShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
               if-let (loaded obj)
@@ -3461,20 +3461,20 @@
         'create-sphere-element $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn create-sphere-element (params position rotation scale material event coord)
             let
-                geometry $ new THREE/SphereGeometry (quatrefoil.util.core/field-or params :radius 8) (quatrefoil.util.core/field-or params :width-segments 12) (quatrefoil.util.core/field-or params :height-segments 12)
-                object3d $ new THREE/Mesh geometry $ create-material material
+                geometry $ calcit.js/new THREE/SphereGeometry (quatrefoil.util.core/field-or params :radius 8) (quatrefoil.util.core/field-or params :width-segments 12) (quatrefoil.util.core/field-or params :height-segments 12)
+                object3d $ calcit.js/new THREE/Mesh geometry $ create-material material
                 metadata-object $ unsafe-coerce object3d 'quatrefoil.dsl.object3d-dom/ObjectMetadataHost
               set-position! object3d position
               set-rotation! object3d rotation
               set-scale! object3d scale
-              set! (.-coord metadata-object) coord
-              set!
+              calcit.js/set! (.-coord metadata-object) coord
+              calcit.js/set!
                 .-castShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
-              set!
+              calcit.js/set!
                 .-receiveShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
-              set! (.-event metadata-object) event
+              calcit.js/set! (.-event metadata-object) event
               ; js/console.log |Sphere: object3d
               , object3d
           :examples $ []
@@ -3487,16 +3487,16 @@
             let
                 points0 $ quatrefoil.util.core/require-decoded $ try-decode-map-as (quatrefoil.util.core/require-field params :points)
                   List $ List Number
-                curve $ new THREE/CatmullRomCurve3 $ to-js-data
+                curve $ calcit.js/new THREE/CatmullRomCurve3 $ calcit.js/to-js-data
                   -> points0 $ map $ fn (p) (vector3-from-list p)
                   {} $ :js-array true
                 points $ curve-get-points curve $ * 16 (count points0)
-                geometry $ geometry-set-from-points (new THREE/BufferGeometry) points
-                object3d $ new THREE/Line geometry $ create-material material
-              set!
+                geometry $ geometry-set-from-points (calcit.js/new THREE/BufferGeometry) points
+                object3d $ calcit.js/new THREE/Line geometry $ create-material material
+              calcit.js/set!
                 .-castShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
-              set!
+              calcit.js/set!
                 .-receiveShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
               set-position! object3d position
@@ -3517,11 +3517,11 @@
                 angle $ quatrefoil.util.core/field-or params :angle $ * 0.5 &PI
                 penumbra $ quatrefoil.util.core/field-or params :penumbra 0.5
                 decay $ quatrefoil.util.core/field-or params :decay 1.5
-                object3d $ new THREE/SpotLight color intensity distance angle penumbra decay
-              set!
+                object3d $ calcit.js/new THREE/SpotLight color intensity distance angle penumbra decay
+              calcit.js/set!
                 .-castShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
-              set!
+              calcit.js/set!
                 .-bias $ js-cast
                   .-shadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowLightHost
                   , 'quatrefoil.dsl.object3d-dom/LightShadowHost
@@ -3534,16 +3534,16 @@
         'create-text-element $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn create-text-element (params position rotation scale material)
             let
-                geometry $ new TextGeometry (quatrefoil.util.core/field-or params :text |Quatrefoil)
-                  to-js-data $ assoc params :font font-resource
-                object3d $ new THREE/Mesh geometry $ create-material material
+                geometry $ calcit.js/new TextGeometry (quatrefoil.util.core/field-or params :text |Quatrefoil)
+                  calcit.js/to-js-data $ assoc params :font font-resource
+                object3d $ calcit.js/new THREE/Mesh geometry $ create-material material
               set-position! object3d position
               set-rotation! object3d rotation
               set-scale! object3d scale
-              set!
+              calcit.js/set!
                 .-castShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
-              set!
+              calcit.js/set!
                 .-receiveShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
               , object3d
@@ -3555,13 +3555,13 @@
         'create-torus-element $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn create-torus-element (params position rotation scale material)
             let
-                geometry $ -> $ new THREE/TorusGeometry (quatrefoil.util.core/field-or params :r1 1) (quatrefoil.util.core/field-or params :r2 0.4) (quatrefoil.util.core/field-or params :s1 12) (quatrefoil.util.core/field-or params :s2 48)
+                geometry $ -> $ calcit.js/new THREE/TorusGeometry (quatrefoil.util.core/field-or params :r1 1) (quatrefoil.util.core/field-or params :r2 0.4) (quatrefoil.util.core/field-or params :s1 12) (quatrefoil.util.core/field-or params :s2 48)
                   quatrefoil.util.core/field-or params :arc $ * 2 &PI
-                object3d $ new THREE/Mesh geometry $ create-material material
-              set!
+                object3d $ calcit.js/new THREE/Mesh geometry $ create-material material
+              calcit.js/set!
                 .-castShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
-              set!
+              calcit.js/set!
                 .-receiveShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
               set-position! object3d position
@@ -3577,16 +3577,16 @@
             let
                 points-fn $ quatrefoil.util.core/require-field params :points-fn
                 factor $ quatrefoil.util.core/field-or params :factor 1
-                geometry $ -> $ new THREE/TubeGeometry (make-tube-curve points-fn factor)
+                geometry $ -> $ calcit.js/new THREE/TubeGeometry (make-tube-curve points-fn factor)
                   quatrefoil.util.core/field-or params :tubular-segments $ quatrefoil.util.core/field-or params :tubular 40
                   quatrefoil.util.core/field-or params :radius 2
                   quatrefoil.util.core/field-or params :radial-segments $ quatrefoil.util.core/field-or params :radial 8
                   quatrefoil.util.core/field-or params :closed? false
-                object3d $ new THREE/Mesh geometry $ create-material material
-              set!
+                object3d $ calcit.js/new THREE/Mesh geometry $ create-material material
+              calcit.js/set!
                 .-castShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
-              set!
+              calcit.js/set!
                 .-receiveShadow $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
                 , true
               set-position! object3d position
@@ -3669,7 +3669,7 @@
             :capabilities :fs-read
         'load-font-resource $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn load-font-resource ()
-            new Font $ js/JSON.parse $ load-file |assets/hind.json
+            calcit.js/new Font $ js/JSON.parse $ load-file |assets/hind.json
           :examples $ []
           :schema $ quote $ Fn (-> JsObject) (:features :js-ffi)
         'mesh-line-set-points! $ %{} 'CodeEntry (:doc |)
@@ -3682,26 +3682,26 @@
           :code $ quote $ defn on-canvas-click (event)
             let
                 event-host $ js-ffi.browser/mouse-event-host event
-                mouse $ new THREE/Vector2
+                mouse $ calcit.js/new THREE/Vector2
                   dec $ * 2 $ /
                     js-number $ .-client-x event-host
                     js-number $ .-innerWidth $ js-cast js/window 'quatrefoil.util.core/WindowMetricsHost
                   - 1 $ * 2 $ /
                     js-number $ .-client-y event-host
                     js-number $ .-innerHeight $ js-cast js/window 'quatrefoil.util.core/WindowMetricsHost
-                raycaster $ js-cast (new THREE/Raycaster) (quote quatrefoil.dsl.object3d-dom/RaycasterHost)
+                raycaster $ js-cast (calcit.js/new THREE/Raycaster) (quote quatrefoil.dsl.object3d-dom/RaycasterHost)
               .setFromCamera raycaster mouse @*global-camera
               let
                   intersects $ .filter
                     js-cast
                       .intersectObjects raycaster $ let
-                          children $ js-array
+                          children $ calcit.js/js-array
                           collect! $ fn (x) (push-array! children x)
                         collect-children @*global-scene collect!
                         , children
                       quote quatrefoil.dsl.object3d-dom/JsArrayHost
                     , interactive-hit?
-                  target $ aget intersects 0
+                  target $ calcit.js/aget intersects 0
                 if (js-present? target) (call-event-on-target! target event-host)
                   do (reset! *focused-coord None) (println "|lose focus")
               , &unit
@@ -3803,15 +3803,15 @@
                   size $ quatrefoil.util.core/require-field info :size
                   type $ quatrefoil.util.core/field-or info :type :unknown
                   attr $ match type
-                    :f32 $ new THREE/Float32BufferAttribute
-                      to-js-data buffer $ {} $ :js-array true
+                    :f32 $ calcit.js/new THREE/Float32BufferAttribute
+                      calcit.js/to-js-data buffer $ {} $ :js-array true
                       , size
-                    :u8 $ new THREE/Float32BufferAttribute
-                      to-js-data buffer $ {} $ :js-array true
+                    :u8 $ calcit.js/new THREE/Float32BufferAttribute
+                      calcit.js/to-js-data buffer $ {} $ :js-array true
                       , size
                     _ $ do (js/console.warn "|use f32 as default attribute type")
-                      new THREE/Float32BufferAttribute
-                        to-js-data buffer $ {} $ :js-array true
+                      calcit.js/new THREE/Float32BufferAttribute
+                        calcit.js/to-js-data buffer $ {} $ :js-array true
                         , size
                 geometry-set-attribute! g name attr
           :examples $ []
@@ -3823,7 +3823,7 @@
                 aspect $ quatrefoil.util.core/field-or params :aspect 1
                 near $ quatrefoil.util.core/field-or params :near 0.1
                 far $ quatrefoil.util.core/field-or params :far 2000
-                object3d $ new THREE/PerspectiveCamera fov aspect near far
+                object3d $ calcit.js/new THREE/PerspectiveCamera fov aspect near far
               match (quatrefoil.util.core/field-option params :position)
                 (:none) &unit
                 (:some raw-position)
@@ -3907,7 +3907,7 @@
           :schema $ quote $ Fn Dynamic (-> ThreeObjectHost) (:features :js-ffi)
         'vector3-from-list $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn vector3-from-list (coordinates)
-            new THREE/Vector3
+            calcit.js/new THREE/Vector3
               .unwrap-or (nth coordinates 0) 0
               .unwrap-or (nth coordinates 1) 0
               .unwrap-or (nth coordinates 2) 0
@@ -4061,8 +4061,8 @@
                   , 'quatrefoil.dsl.patch/MaterialHost
               &doseq (entry op-data)
                 match entry
-                  :opacity $ set! (.-opacity material) 0.9
-                  :transparent $ set! (.-transparent material) true
+                  :opacity $ calcit.js/set! (.-opacity material) 0.9
+                  :transparent $ calcit.js/set! (.-transparent material) true
                   _ $ println "|Unknown material prop:" op-data
           :examples $ []
           :schema $ quote $ Fn Dynamic (List Number) (Set Tag) (-> Unit) (:features :io :js-ffi)
@@ -4079,7 +4079,7 @@
           :schema $ quote $ Fn Dynamic (List Number) (JsNullish quatrefoil.schema/Shape) (-> Unit) (:features :js-ffi :state)
         'replace-material $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn replace-material (target coord op-data)
-            set!
+            calcit.js/set!
               .-material $ js-cast target 'quatrefoil.dsl.patch/MeshMaterialHost
               create-material op-data
             , &unit
@@ -4099,30 +4099,30 @@
                     js-cast
                       .-color $ js-cast material 'quatrefoil.dsl.patch/ColoredMaterialHost
                       , 'quatrefoil.dsl.patch/ColorHost
-                    , .set $ new THREE/Color new-value
-                  :opacity $ set! (.-opacity material)
+                    , .set $ calcit.js/new THREE/Color new-value
+                  :opacity $ calcit.js/set! (.-opacity material)
                     quatrefoil.util.core/require-decoded $ try-decode-map-as new-value 'Number
-                  :transparent $ set! (.-transparent material)
+                  :transparent $ calcit.js/set! (.-transparent material)
                     quatrefoil.util.core/require-decoded $ try-decode-map-as new-value 'Bool
-                  :lineWidth $ set!
+                  :lineWidth $ calcit.js/set!
                     .-lineWidth $ js-cast material 'quatrefoil.dsl.patch/MeshLineMaterialHost
                     quatrefoil.util.core/require-decoded $ try-decode-map-as new-value 'Number
-                  :uniforms $ set!
+                  :uniforms $ calcit.js/set!
                     .-uniforms $ js-cast material 'quatrefoil.dsl.patch/ShaderMaterialHost
                     unsafe-coerce
-                      to-js-data $ quatrefoil.util.core/require-decoded $ try-decode-map-as new-value (Map Dynamic Dynamic)
+                      calcit.js/to-js-data $ quatrefoil.util.core/require-decoded $ try-decode-map-as new-value (Map Dynamic Dynamic)
                       , JsObject
-                  :fragmentShader $ set!
+                  :fragmentShader $ calcit.js/set!
                     .-fragmentShader $ js-cast material 'quatrefoil.dsl.patch/ShaderMaterialHost
                     quatrefoil.util.core/require-decoded $ try-decode-map-as new-value 'String
-                  :vertexShader $ set!
+                  :vertexShader $ calcit.js/set!
                     .-vertexShader $ js-cast material 'quatrefoil.dsl.patch/ShaderMaterialHost
                     quatrefoil.util.core/require-decoded $ try-decode-map-as new-value 'String
-                  :wireframe $ set!
+                  :wireframe $ calcit.js/set!
                     .-wireframe $ js-cast material 'quatrefoil.dsl.patch/WireframeMaterialHost
                     quatrefoil.util.core/require-decoded $ try-decode-map-as new-value 'Bool
                   _ $ js/console.log "|Unknown param:" param
-              set! (.-needsUpdate material) true
+              calcit.js/set! (.-needsUpdate material) true
               , &unit
           :examples $ []
           :schema $ quote $ Fn Dynamic (List Number) (Map Tag Dynamic) (-> Unit) (:features :js-ffi)
@@ -4178,7 +4178,7 @@
           :examples $ []
           :schema $ quote $ Ref Number
         'make-global-scene $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn make-global-scene () (new THREE/Scene)
+          :code $ quote $ defn make-global-scene () (calcit.js/new THREE/Scene)
           :examples $ []
           :schema $ quote $ Fn (-> JsObject) (:features :js-ffi)
       :ns $ %{} 'NsEntry (:doc |)
