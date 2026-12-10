@@ -2962,6 +2962,13 @@
           :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
+        'TreeChildrenHost $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ deftrait TreeChildrenHost
+            .add-by! $ Fn TreeChildrenHost Number ThreeObjectHost $ -> Unit
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+            :names $ {} $ :add-by! |addBy
+          :schema $ quote Trait
         'build-tree $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn build-tree (coord tree) (; js/console.log "|build tree:" coord tree)
             if (js-present? tree)
@@ -2977,9 +2984,12 @@
                         quatrefoil.util.core/require-decoded $ try-decode-map-as (:children shape) (Map Number Dynamic)
                         &map:to-list
                         map $ fn (entry)
+                          hint-fn $ Fn (Tuple Number Dynamic)
+                            -> $ Tuple Number Dynamic
+                            :features :js-ffi :state
                           let[] (child-key child) entry $ [] child-key $ build-tree (conj coord child-key) (quatrefoil.util.core/read-render-tree child)
                     &doseq (entry children)
-                      let[] (child-key child) entry $ .!addBy object3d child-key child
+                      let[] (child-key child) entry $ .add-by! (js-cast object3d quatrefoil.dsl.object3d-dom/TreeChildrenHost) child-key $ three-object child
                     , object3d
               calcit.js/new THREE/Object3D
           :examples $ []
@@ -3904,7 +3914,7 @@
         'three-object $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn three-object (value) (js-cast value 'quatrefoil.dsl.object3d-dom/ThreeObjectHost)
           :examples $ []
-          :schema $ quote $ Fn Dynamic (-> ThreeObjectHost) (:features :js-ffi)
+          :schema $ quote $ Fn T (-> ThreeObjectHost) (:generics T) (:features :js-ffi)
         'vector3-from-list $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn vector3-from-list (coordinates)
             calcit.js/new THREE/Vector3
@@ -4151,7 +4161,7 @@
         '*global-scene $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *global-scene (make-global-scene)
           :examples $ []
-          :schema $ quote $ Ref Dynamic
+          :schema $ quote $ Ref JsObject
         '*global-time $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *global-time 0
           :examples $ []
