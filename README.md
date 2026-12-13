@@ -1,6 +1,10 @@
 # Quatrefoil
 
-## 0.3.15 候选 / Calcit 0.61.0
+## 0.3.16 / Calcit 0.62.0-alpha.5
+
+开发和构建请配对 Calcit 与 `@calcit/procs` 0.62.0-alpha.5，重新安装依赖并生成 JS。依赖使用 Touch Control 0.0.57、Pointed Prompt 0.0.44、Quaternion 0.2.40 和 JS-FFI 0.2.44；渲染和事件合同保持。
+
+## 0.3.15 / Calcit 0.61.0
 
 开发和构建请配对正式 Calcit 与 `@calcit/procs` 0.61.0，重新安装依赖并生成 JS。依赖使用正式 Touch Control 0.0.52、Pointed Prompt 0.0.39、Quaternion 0.2.36 和 JS-FFI 0.2.34；渲染和事件合同保持。
 
