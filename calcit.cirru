@@ -32,39 +32,38 @@
             let
                 children $ resolve-children children0
                 cursor $ first children
-                result $ if
-                  and
-                    = 1 $ count children
-                    not $ match
-                      try-decode-map-as (.unwrap cursor) quatrefoil.schema/RenderTree
-                      (:ok _) true
-                      (:err _) false
-                  .unwrap cursor
-                  -> children
-                    map-indexed $ fn (idx p) ([] idx p)
-                    pairs-map
-              ; .log js/console "|Handle children:" children result
-              , result
+              if
+                and
+                  = 1 $ count children
+                  let
+                      v $ .unwrap cursor
+                    or (map? v) (nil? v) (bool? v) (number? v) (string? v)
+                .unwrap cursor
+                -> children
+                  map-indexed $ fn (idx p) ([] idx p)
+                  , pairs-map
           :examples $ []
-          :schema $ quote $ Fn (List C) (-> Dynamic) (:generics C)
+          :schema $ quote $ Fn (List C) (-> Dynamic) (:generics C) (:open :decode)
         'arrange-scene-children $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn arrange-scene-children (children0)
             let
                 children $ resolve-scene-children children0
-                cursor $ first children
-              decode-map-as
-                if
-                  and
-                    = 1 $ count children
-                    not $ match (.unwrap cursor)
-                      (quatrefoil.schema/Component _) true
-                      (quatrefoil.schema/Shape _) true
-                      (Map _) false
-                  .unwrap cursor
-                  -> children
-                    map-indexed $ fn (idx p) ([] idx p)
-                    pairs-map
-                Map Number quatrefoil.schema/RenderTree
+                empty-map $ assert-type ({}) (Map Number quatrefoil.schema/RenderTree)
+              if
+                = 1 $ count children
+                match
+                  .unwrap $ first children
+                  (Map m) m
+                  (quatrefoil.schema/Component c) (assoc empty-map 0 c)
+                  (quatrefoil.schema/Shape s) (assoc empty-map 0 s)
+                foldl
+                  range $ count children
+                  , empty-map $ fn (acc idx)
+                    match
+                      .unwrap $ nth children idx
+                      (quatrefoil.schema/Component c) (assoc acc idx c)
+                      (quatrefoil.schema/Shape s) (assoc acc idx s)
+                      (Map _) (raise "|nested child map not supported")
           :examples $ []
           :schema $ quote $ Fn (List SceneChild)
             -> $ Map Number quatrefoil.schema/RenderTree
@@ -89,18 +88,26 @@
         'create-element $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn create-element (el-name props children)
             Shape :name el-name :params
-              -> props (dissoc :material) (dissoc :event) (dissoc :position) (dissoc :scale) (dissoc :rotation) (dissoc :attributes) (dissoc :on) (dissoc :event)
-              , :position (read-vector-prop props :position) :scale (read-vector-prop props :scale) :material (quatrefoil.util.core/field-or props :material default-material) :rotation
-                .map (quatrefoil.util.core/field-option props :rotation)
-                  fn (raw)
-                    quatrefoil.util.core/require-decoded $ try-decode-map-as raw $ List Number
-                , :attributes
-                  quatrefoil.util.core/field-or props :attributes $ []
-                  , :event
-                    quatrefoil.util.core/field-or props :on $ quatrefoil.util.core/field-or props :event $ {}
-                    , :children $ arrange-scene-children children
+              unsafe-coerce
+                -> props (dissoc :material) (dissoc :event) (dissoc :position) (dissoc :scale) (dissoc :rotation) (dissoc :attributes) (dissoc :on)
+                Map Tag quatrefoil.schema/PropValue
+              , :position (read-vector-prop props :position) :scale (read-vector-prop props :scale) :material
+                quatrefoil.util.core/require-decoded $ try-decode-map-as (quatrefoil.util.core/field-or props :material default-material) (Map Tag quatrefoil.schema/MaterialValue)
+                , :rotation
+                  .map (quatrefoil.util.core/field-option props :rotation)
+                    fn (raw)
+                      quatrefoil.util.core/require-decoded $ try-decode-map-as raw $ List Number
+                  , :attributes
+                    quatrefoil.util.core/require-decoded $ try-decode-map-as
+                      quatrefoil.util.core/field-or props :attributes $ []
+                      List $ Map Tag quatrefoil.schema/AttributeValue
+                    , :event
+                      unsafe-coerce
+                        quatrefoil.util.core/field-or props :on $ quatrefoil.util.core/field-or props :event $ {}
+                        Map Tag quatrefoil.schema/EventHandler
+                      , :children $ arrange-scene-children children
           :examples $ []
-          :schema $ quote $ Fn Tag P (List SceneChild) (-> Shape) (:generics P)
+          :schema $ quote $ Fn Tag P (List SceneChild) (-> Shape) (:generics P) (:features :erased-cache) (:open :decode)
         'default-material $ %{} 'CodeEntry (:doc "|Material of an element that gives no :material.")
           :code $ quote $ def default-material
             {} (:kind :mesh-basic) (:color 0xa0a0a0)
@@ -160,6 +167,7 @@
           :schema $ quote $ Fn M Tag
             -> $ Option quatrefoil.schema/Vec3Value
             :generics M
+            :open :decode
         'rect-area-light $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn rect-area-light (props & children) (create-element :rect-area-light props children)
           :examples $ []
@@ -181,6 +189,7 @@
           :schema $ quote $ Fn (List C)
             -> $ List Dynamic
             :generics C
+            :open :decode
         'resolve-scene-children $ %{} 'CodeEntry
           :doc "|Unwrap optional render nodes and retain keyed child maps."
           :code $ quote $ defn resolve-scene-children (children)
@@ -270,27 +279,31 @@
                   {}
                     :scale $ [] 0.01 0.01 0.01
                     :position $ [] 0 1.2 -0.8
-                  decode-map-as
+                  let
+                      as-tree $ fn (t)
+                        hint-fn $ Fn quatrefoil.schema/RenderTree $ -> quatrefoil.schema/RenderTree
+                        , t
                     match tab
-                      :portal $ comp-portal $ fn (next d!)
-                        d! cursor $ assoc state :tab next
-                      :todolist $ comp-todolist $ quatrefoil.util.core/require-decoded
-                        try-decode-map-as (quatrefoil.util.core/require-field store :tasks) (Map Number Dynamic)
-                      :demo $ comp-demo
-                      :lines $ comp-lines
-                      :shapes $ comp-shapes
-                      :triflorum $ comp-triflorum
-                      :mirror $ comp-mirror $ >> states :mirror
-                      :fly $ comp-fly-city $ >> states :fly
-                      :quat-tree $ comp-quat-tree
-                      :quilling $ comp-quilling
-                      :control $ comp-control-demo $ >> states :control
-                      :shader $ comp-shader
-                      :gltf $ comp-gltf
-                      :sphere-grid $ comp-sphere-grid
-                      _ $ comp-portal $ fn (next d!)
-                        d! cursor $ assoc state :tab next
-                    , 'quatrefoil.schema/RenderTree
+                      :portal $ as-tree $ comp-portal
+                        fn (next d!)
+                          d! cursor $ assoc state :tab next
+                      :todolist $ as-tree $ comp-todolist
+                        quatrefoil.util.core/require-decoded $ try-decode-map-as (quatrefoil.util.core/require-field store :tasks) (Map Number Dynamic)
+                      :demo $ as-tree $ comp-demo
+                      :lines $ as-tree $ comp-lines
+                      :shapes $ as-tree $ comp-shapes
+                      :triflorum $ as-tree $ comp-triflorum
+                      :mirror $ as-tree $ comp-mirror (>> states :mirror)
+                      :fly $ as-tree $ comp-fly-city (>> states :fly)
+                      :quat-tree $ as-tree $ comp-quat-tree
+                      :quilling $ as-tree $ comp-quilling
+                      :control $ as-tree $ comp-control-demo (>> states :control)
+                      :shader $ as-tree $ comp-shader
+                      :gltf $ as-tree $ comp-gltf
+                      :sphere-grid $ as-tree $ comp-sphere-grid
+                      _ $ as-tree $ comp-portal
+                        fn (next d!)
+                          d! cursor $ assoc state :tab next
                   if
                     not $ &= tab :portal
                     Some $ comp-back $ fn (d!)
@@ -1075,13 +1088,15 @@
                         fn (text) (d! :add-task text) &unit
               group
                 {} $ :position $ [] 0 20 0
-                decode-map-as
-                  ->
-                    &map:to-list $ quatrefoil.util.core/require-decoded $ try-decode-map-as tasks (Map Number Dynamic)
-                    map-indexed $ fn (idx entry)
-                      let[] (task-id task) entry $ [] task-id $ comp-task task idx
-                    pairs-map
-                  Map Number quatrefoil.schema/RenderTree
+                let
+                    entries $ &map:to-list tasks
+                    empty-map $ assert-type ({}) (Map Number quatrefoil.schema/RenderTree)
+                  foldl
+                    range $ count entries
+                    , empty-map $ fn (acc idx)
+                      let[] (task-id task)
+                        .unwrap $ nth entries idx
+                        assoc acc task-id $ comp-task task idx
               point-light $ {} (:color 0xffffff) (:intensity 1.4) (:distance 200)
                 :position $ [] 0 20 50
           :examples $ []
@@ -1225,7 +1240,7 @@
                 {} (:id 100) (:text "|Initial task") (:done? false)
               :states $ {} $ :cursor ([])
           :examples $ []
-          :schema $ quote $ Ref (Map Tag Dynamic)
+          :schema $ quote $ Ref (Map Tag Dynamic) (:open :cache)
         'DracoLoaderHost $ %{} 'CodeEntry (:doc |)
           :code $ quote $ deftrait DracoLoaderHost
             .setDecoderPath $ Fn DracoLoaderHost String $ -> Unit
@@ -1260,7 +1275,7 @@
                   reset! *store store
                   , &unit
           :examples $ []
-          :schema $ quote $ Fn quatrefoil.cursor/DispatchTarget Dynamic (-> Unit) (:features :state)
+          :schema $ quote $ Fn quatrefoil.cursor/DispatchTarget Dynamic (-> Unit) (:features :state) (:open :cache)
         'ffi-object $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn ffi-object (value) value
           :examples $ []
@@ -1724,6 +1739,7 @@
           :examples $ []
           :schema $ quote $ Fn Dynamic Dynamic
             -> $ Map Tag Dynamic
+            :open :decode
         'CameraControl $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defenum CameraControl (:shift Number) (:angle Number) (:move Number Number Number)
           :examples $ []
@@ -2287,7 +2303,10 @@
                           js-number $ .-z rot
                       if (not= data data0)
                         Some $ []
-                          turn-tag $ quatrefoil.util.core/require-decoded $ try-decode-map-as (.-handedness input-source) (quote String)
+                          let
+                              handedness $ quatrefoil.util.core/require-decoded $ try-decode-map-as (.-handedness input-source) (quote String)
+                            match handedness (|left :left) (|right :right) (|none :none)
+                              _ $ raise $ str "|[quatrefoil] unknown XR handedness: " handedness
                           {}
                             :v1 $ gamepad-button-value buttons 0
                             :v2 $ gamepad-button-value buttons 1
@@ -2532,6 +2551,7 @@
           :schema $ quote $ Fn P
             -> $ Tuple (List Tag) Dynamic
             :generics P
+            :open :decode
         'update-states $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn update-states (store pair)
             let[] (cursor new-state) (read-state-pair pair)
@@ -2543,10 +2563,24 @@
           :schema $ quote $ Fn (Map Tag Dynamic) P
             -> $ Map Tag Dynamic
             :generics P
+            :open :decode
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns quatrefoil.cursor
     'quatrefoil.dsl.diff $ %{} 'FileEntry
       :defs $ {}
+        'decode-material-map $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn decode-material-map (value)
+            match
+              try-decode-map-as value $ quote Nil
+              (:ok _)
+                assert-type ({}) (Map Tag quatrefoil.schema/MaterialValue)
+              (:err _)
+                quatrefoil.util.core/require-decoded $ try-decode-map-as value $ Map Tag quatrefoil.schema/MaterialValue
+          :examples $ []
+          :schema $ quote $ Fn T
+            -> $ Map Tag quatrefoil.schema/MaterialValue
+            :generics T
+            :open :decode
         'decode-tag-map $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-tag-map (value)
             match (try-decode-map-as value 'Nil)
@@ -2557,20 +2591,18 @@
           :schema $ quote $ Fn T
             -> $ Map Tag Dynamic
             :generics T
+            :open :decode
         'diff-children $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn diff-children (prev-children children coord collect!)
             let
-                prev-children0 $ quatrefoil.util.core/require-decoded $ try-decode-map-as prev-children (Map Number Dynamic)
-                children0 $ quatrefoil.util.core/require-decoded $ try-decode-map-as children (Map Number Dynamic)
-                prev-keys $ keys prev-children0
-                curr-keys $ keys children0
+                prev-keys $ keys prev-children
+                curr-keys $ keys children
                 removed-keys $ difference prev-keys curr-keys
                 added-children $ -> (difference curr-keys prev-keys)
                   map $ fn (key)
                     hint-fn $ Fn Number $ ->
                       Tuple Number $ JsNullish quatrefoil.schema/Shape
-                    [] key $ purify-tree $ quatrefoil.util.core/read-render-tree
-                      .unwrap $ get children0 key
+                    [] key $ purify-tree $ .unwrap (get children key)
                 common-keys $ intersection prev-keys curr-keys
               if
                 not $ empty? removed-keys
@@ -2578,20 +2610,18 @@
               if
                 not $ empty? added-children
                 collect! $ quatrefoil.schema/ScenePatch :coord coord :change $ quatrefoil.schema/SceneChange :add-children added-children
-              ; js/console.log "|Common keys to diff:" common-keys prev-children children
-              &doseq (k common-keys) (; js/console.log "|Diffing children:" coord common-keys)
+              &doseq (k common-keys)
                 let
                     k0 $ assert-type k Number
-                    prev-child $ quatrefoil.util.core/read-render-tree $ .unwrap (get prev-children0 k0)
-                    child $ quatrefoil.util.core/read-render-tree $ .unwrap (get children0 k0)
+                    prev-child $ .unwrap $ get prev-children k0
+                    child $ .unwrap $ get children k0
                   if
                     not $ identical? prev-child child
                     diff-tree prev-child child (conj coord k0) collect!
           :examples $ []
-          :schema $ quote $ Fn Previous Current (List Number)
+          :schema $ quote $ Fn (Map Number quatrefoil.schema/RenderTree) (Map Number quatrefoil.schema/RenderTree) (List Number)
             Fn quatrefoil.schema/ScenePatch $ -> Unit
             -> Unit
-            :generics Previous Current
             :features :js-ffi
         'diff-events $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn diff-events (prev-events events coord collect!)
@@ -2614,14 +2644,15 @@
             Fn quatrefoil.schema/ScenePatch $ -> Unit
             -> Unit
             :generics Previous Current
+            :open :decode
         'diff-material $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn diff-material (prev-material material coord collect!)
             if
               not $ &= (quatrefoil.util.core/field-option prev-material :kind) (quatrefoil.util.core/field-option material :kind)
-              collect! $ quatrefoil.schema/ScenePatch :coord coord :change $ quatrefoil.schema/SceneChange :replace-material material
+              collect! $ quatrefoil.schema/ScenePatch :coord coord :change $ quatrefoil.schema/SceneChange :replace-material (decode-material-map material)
               let
-                  prev-material0 $ decode-tag-map prev-material
-                  material0 $ decode-tag-map material
+                  prev-material0 $ decode-material-map prev-material
+                  material0 $ decode-material-map material
                   prev-keys $ keys prev-material0
                   curr-keys $ keys material0
                   added-material $ filter-map-kv material0 $ fn (k v)
@@ -2650,6 +2681,7 @@
             Fn quatrefoil.schema/ScenePatch $ -> Unit
             -> Unit
             :generics Previous Current
+            :open :decode
           :tests $ [] $ %{} 'TestEntry (:name |material-comparison-preserves-equal-and-changed)
             :code $ quote $ let
                 *patches $ ref $ assert-type ([]) (List quatrefoil.schema/ScenePatch)
@@ -2704,6 +2736,7 @@
           :schema $ quote $ Fn Dynamic Dynamic (List Number)
             Fn Dynamic $ -> Unit
             -> Unit
+            :open :decode
         'diff-tree $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn diff-tree (prev-tree tree coord collect!) (; js/console.log |Diffing: coord prev-tree tree)
             if (js-present? prev-tree)
@@ -2801,6 +2834,7 @@
           :schema $ quote $ Fn (Map K V) Dynamic
             -> $ Map Dynamic V
             :generics K V
+            :open :decode
           :tests $ []
             %{} 'TestEntry (:name |selects-present-list-and-set-keys)
               :code $ quote $ let
@@ -2980,14 +3014,12 @@
                       object3d $ create-shape
                         assoc shape :children $ {}
                         , coord
-                      children $ ->
-                        quatrefoil.util.core/require-decoded $ try-decode-map-as (:children shape) (Map Number Dynamic)
-                        &map:to-list
-                        map $ fn (entry)
-                          hint-fn $ Fn (Tuple Number Dynamic)
+                      children $ -> (:children shape) &map:to-list $ map
+                        fn (entry)
+                          hint-fn $ Fn (Tuple Number quatrefoil.schema/RenderTree)
                             -> $ Tuple Number Dynamic
                             :features :js-ffi :state
-                          let[] (child-key child) entry $ [] child-key $ build-tree (conj coord child-key) (quatrefoil.util.core/read-render-tree child)
+                          let[] (child-key child) entry $ [] child-key $ build-tree (conj coord child-key) child
                     &doseq (entry children)
                       let[] (child-key child) entry $ .add-by! (js-cast object3d quatrefoil.dsl.object3d-dom/TreeChildrenHost) child-key $ three-object child
                     , object3d
@@ -4149,15 +4181,15 @@
         '*global-camera $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *global-camera nil
           :examples $ []
-          :schema $ quote $ Ref Dynamic
+          :schema $ quote $ Ref Dynamic (:open :host)
         '*global-composer $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *global-composer nil
           :examples $ []
-          :schema $ quote $ Ref Dynamic
+          :schema $ quote $ Ref Dynamic (:open :host)
         '*global-renderer $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *global-renderer nil
           :examples $ []
-          :schema $ quote $ Ref Dynamic
+          :schema $ quote $ Ref Dynamic (:open :host)
         '*global-scene $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *global-scene (make-global-scene)
           :examples $ []
@@ -4209,12 +4241,28 @@
             |@calcit/std :refer $ rand
     'quatrefoil.schema $ %{} 'FileEntry
       :defs $ {}
+        'AttributeValue $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defunion AttributeValue String Tag Symbol Number Bool (List Number)
+          :examples $ []
         'Component $ %{} 'CodeEntry
           :doc "|A named component wrapping an optional render tree. Use defcomp to convert an empty body result to Option :none."
           :code $ quote $ defstruct Component (:name Symbol)
             :tree $ Option quatrefoil.schema/RenderTree
           :examples $ []
           :schema $ quote StructDef
+        'EventHandler $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ deftype EventHandler
+            Fn (& Dynamic) (-> Dynamic) (:open :host)
+          :examples $ []
+        'MaterialValue $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defunion MaterialValue String Tag Symbol Number Bool (List Number) (Map Tag quatrefoil.schema/UniformValue)
+          :examples $ []
+        'PropItem $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defunion PropItem String Tag Symbol Number Bool quaternion.vector/V3 quatrefoil.schema/ShapePathCommand (List Number)
+          :examples $ []
+        'PropValue $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defunion PropValue String Tag Symbol Number Bool quaternion.vector/V3 (List quatrefoil.schema/PropItem) (Map Tag quatrefoil.schema/MaterialValue)
+          :examples $ []
         'RenderTree $ %{} 'CodeEntry
           :doc "|A render root may be a component or a concrete shape."
           :code $ quote $ defunion RenderTree Component Shape
@@ -4222,10 +4270,10 @@
           :schema $ quote UnionDef
         'SceneChange $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defenum SceneChange
-            :add-material $ Map Tag Dynamic
-            :update-material $ Map Tag Dynamic
+            :add-material $ Map Tag quatrefoil.schema/MaterialValue
+            :update-material $ Map Tag quatrefoil.schema/MaterialValue
             :remove-material $ Set Tag
-            :replace-material Dynamic
+            :replace-material $ Map Tag quatrefoil.schema/MaterialValue
             :remove-children $ Set Number
             :add-children $ Set $ Tuple Number (JsNullish quatrefoil.schema/Shape)
             :add-element quatrefoil.schema/RenderTree
@@ -4234,7 +4282,7 @@
             :change-position quatrefoil.schema/Vec3Value
             :change-rotation $ List Number
             :change-scale quatrefoil.schema/Vec3Value
-            :change-attributes Dynamic
+            :change-attributes $ List $ Map Tag quatrefoil.schema/AttributeValue
             :add-events $ Set Tag
             :remove-events $ Set Tag
           :examples $ []
@@ -4246,20 +4294,24 @@
           :examples $ []
           :schema $ quote StructDef
         'Shape $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defstruct Shape (:name Tag) (:params Dynamic)
+          :code $ quote $ defstruct Shape (:name Tag)
+            :params $ Map Tag quatrefoil.schema/PropValue
             :position $ Option quatrefoil.schema/Vec3Value
             :scale $ Option quatrefoil.schema/Vec3Value
             :rotation $ Option $ List Number
-            :material Dynamic
-            :event Dynamic
-            :attributes Dynamic
-            :children Dynamic
+            :material $ Map Tag quatrefoil.schema/MaterialValue
+            :event $ Map Tag quatrefoil.schema/EventHandler
+            :attributes $ List $ Map Tag quatrefoil.schema/AttributeValue
+            :children $ Map Number quatrefoil.schema/RenderTree
           :examples $ []
           :schema $ quote StructDef
         'ShapePathCommand $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defenum ShapePathCommand (:move-to Number Number) (:line-to Number Number) (:quadratic-curve-to Number Number Number Number) (:bezier-curve-to Number Number Number Number Number Number)
           :examples $ []
           :schema $ quote EnumDef
+        'UniformValue $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defunion UniformValue String Tag Symbol Number Bool (List Number)
+          :examples $ []
         'Vec3Value $ %{} 'CodeEntry
           :doc "|A position/scale representation: a quaternion V3 or a Number List. read-vec3 checks exactly three components; this representation union alone does not prove cardinality."
           :code $ quote $ defunion Vec3Value quaternion.vector/V3 (List Number)
@@ -4267,9 +4319,11 @@
           :schema $ quote UnionDef
         'comp? $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp? (x)
-            and (struct? x) (&struct:matches? x Component)
+            match x
+              (Component _) true
+              (Shape _) false
           :examples $ []
-          :schema $ quote $ Fn Input (-> Bool) (:generics Input) (:open :reflect)
+          :schema $ quote $ Fn RenderTree (-> Bool)
         'component-tree $ %{} 'CodeEntry
           :doc "|Expose the inner node in the renderer’s existing nullable tree representation."
           :code $ quote $ defn component-tree (component)
@@ -4281,9 +4335,11 @@
             -> $ JsNullish RenderTree
         'shape? $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn shape? (x)
-            and (struct? x) (&struct:matches? x Shape)
+            match x
+              (Shape _) true
+              (Component _) false
           :examples $ []
-          :schema $ quote $ Fn Input (-> Bool) (:generics Input) (:open :reflect)
+          :schema $ quote $ Fn RenderTree (-> Bool)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns quatrefoil.schema
     'quatrefoil.util.core $ %{} 'FileEntry
@@ -4306,7 +4362,7 @@
                     (:err _) false
                 (:err _) false
           :examples $ []
-          :schema $ quote $ Fn Dynamic Dynamic (-> Bool)
+          :schema $ quote $ Fn Dynamic Dynamic (-> Bool) (:open :decode)
         'JsIterableHost $ %{} 'CodeEntry (:doc |)
           :code $ quote $ deftrait JsIterableHost
             .forEach $ Fn JsIterableHost Dynamic $ -> Unit
@@ -4356,42 +4412,36 @@
               (:some field-value) field-value
               (:none) default
           :examples $ []
-          :schema $ quote $ Fn M Tag Fallback (-> Dynamic) (:generics M Fallback)
+          :schema $ quote $ Fn M Tag Fallback (-> Dynamic) (:generics M Fallback) (:open :decode)
         'find-element $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn find-element (tree coord)
-            let
-                node $ read-render-tree tree
-              if (js-present? node)
-                match node
-                  (quatrefoil.schema/Component component)
-                    recur (quatrefoil.schema/component-tree component) coord
-                  (quatrefoil.schema/Shape shape)
-                    if (empty? coord) shape $ match
-                      try-decode-map-as coord $ List Dynamic
-                      (:ok coord-list)
-                        let
-                            cursor $ .unwrap $ first coord-list
-                            child $ get
-                              require-decoded $ try-decode-map-as (:children shape) (Map Dynamic Dynamic)
-                              , cursor
-                          if (child .some?)
-                            recur (child .unwrap) (rest coord-list)
-                            , nil
-                      (:err _)
-                        raise $ str "|find-element expects a coord list, got: " coord
-                if (empty? coord) nil $ raise $ str "|[quatrefoil] missing field " :children
+            if (js-present? tree)
+              match tree
+                (quatrefoil.schema/Component component)
+                  recur (quatrefoil.schema/component-tree component) coord
+                (quatrefoil.schema/Shape shape)
+                  if (empty? coord) shape $ let
+                      cursor $ .unwrap $ first coord
+                      child $ get (:children shape) cursor
+                    if (.some? child)
+                      recur (.unwrap child) (rest coord)
+                      , nil
+              if (empty? coord) nil $ raise $ str "|[quatrefoil] missing field " :children
           :examples $ []
-          :schema $ quote $ Fn Dynamic Dynamic (-> Dynamic) (:features :js-ffi)
+          :schema $ quote $ Fn (JsNullish quatrefoil.schema/RenderTree) (List Number)
+            -> $ JsNullish Shape
+            :features :js-ffi
         'purify-tree $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn purify-tree (tree)
             if (js-nullish? tree) nil $ match tree
               (quatrefoil.schema/Component component)
                 recur $ quatrefoil.schema/component-tree component
               (quatrefoil.schema/Shape shape)
-                assoc shape :children $ filter-map-kv
-                  require-decoded $ try-decode-map-as (:children shape) (Map Number Dynamic)
+                assoc shape :children $ filter-map-kv (:children shape)
                   fn (key child)
-                    MapEntryDecision :keep key $ purify-tree $ read-render-tree child
+                    let
+                        purified $ purify-tree child
+                      if (js-present? purified) (MapEntryDecision :keep key purified) (MapEntryDecision :drop)
           :examples $ []
           :schema $ quote $ Fn (JsNullish quatrefoil.schema/RenderTree)
             -> $ JsNullish Shape
@@ -4410,15 +4460,9 @@
           :schema $ quote $ Fn Dynamic Dynamic (-> Dynamic) (:features :js-ffi)
         'read-render-tree $ %{} 'CodeEntry
           :doc "|Check a child from the legacy scene Map without reifying or erasing its nominal definition."
-          :code $ quote $ defn read-render-tree (value)
-            match (try-decode-map-as value 'Nil)
-              (:ok _) nil
-              (:err _)
-                match (try-decode-map-as value quatrefoil.schema/RenderTree)
-                  (:ok tree) tree
-                  (:err _) (raise "|expected a Quatrefoil component or shape")
+          :code $ quote $ defn read-render-tree (value) value
           :examples $ []
-          :schema $ quote $ Fn Dynamic
+          :schema $ quote $ Fn (JsNullish quatrefoil.schema/RenderTree)
             -> $ JsNullish quatrefoil.schema/RenderTree
             :features :js-ffi
         'require-decoded $ %{} 'CodeEntry (:doc |)
@@ -4436,7 +4480,7 @@
               (:none)
                 raise $ str "|[quatrefoil] missing field " key
           :examples $ []
-          :schema $ quote $ Fn M Tag (-> Dynamic) (:generics M)
+          :schema $ quote $ Fn M Tag (-> Dynamic) (:generics M) (:open :decode)
         'scale-zero $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn scale-zero (x)
             if (&= 0 x) 0.01 x
