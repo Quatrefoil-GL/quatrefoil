@@ -1902,7 +1902,7 @@
         '*tmp-changes $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *tmp-changes ([])
           :examples $ []
-          :schema $ quote $ Ref (List quatrefoil.schema/ScenePatch)
+          :schema $ quote $ Ref (List quatrefoil.schema/ScenePatch) (:open :cache)
         '>> $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn >> (states k)
             let
@@ -2943,7 +2943,9 @@
             -> Unit
           :tests $ [] $ %{} 'TestEntry (:name |material-comparison-preserves-equal-and-changed)
             :code $ quote $ let
-                *patches $ ref $ assert-type ([]) (List quatrefoil.schema/ScenePatch)
+                *patches $ assert-type
+                  ref $ []
+                  Ref (List quatrefoil.schema/ScenePatch) (:open :cache)
                 collect! $ fn (patch)
                   hint-fn $ Fn quatrefoil.schema/ScenePatch $ -> Unit
                   swap! *patches conj patch
@@ -3038,7 +3040,9 @@
                 before $ wrap $ quatrefoil.alias/group ({})
                 after $ wrap $ quatrefoil.alias/group
                   {} $ :position $ [] 2 3 4
-                *patches $ ref $ assert-type ([]) (List quatrefoil.schema/ScenePatch)
+                *patches $ assert-type
+                  ref $ []
+                  Ref (List quatrefoil.schema/ScenePatch) (:open :cache)
               diff-tree before after ([])
                 fn (patch)
                   hint-fn $ Fn quatrefoil.schema/ScenePatch $ -> Unit
@@ -4616,7 +4620,7 @@
         '*global-tree $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *global-tree nil
           :examples $ []
-          :schema $ quote $ Ref (JsNullish quatrefoil.schema/RenderTree)
+          :schema $ quote $ Ref (JsNullish quatrefoil.schema/RenderTree) (:open :cache)
         '*loaded-objects $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *loaded-objects ({})
           :examples $ []
@@ -4624,7 +4628,7 @@
         '*proxied-dispatch $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *proxied-dispatch nil
           :examples $ []
-          :schema $ quote $ Ref (JsNullish quatrefoil.schema/DispatchFn)
+          :schema $ quote $ Ref (JsNullish quatrefoil.schema/DispatchFn) (:open :cache)
         '*viewer-angle $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *viewer-angle (&/ &PI 2)
           :examples $ []
