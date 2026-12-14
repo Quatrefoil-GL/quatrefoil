@@ -1460,6 +1460,7 @@
                 let
                     store $ updater @*store tag op-data
                   reset! *store store
+                  render-app!
                   , &unit
           :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/DispatchTarget (JsNullish quatrefoil.schema/StateValue) (-> Unit) (:features :io :js-ffi :state)
@@ -1501,7 +1502,6 @@
                 init-renderer! canvas-el $ {} (:background 0x110022) (:shadow-map? true)
                 , &unit
             render-app!
-            add-watch! *store :changes $ fn (store prev) (render-app!) &unit
             calcit.js/set! js/window.onkeydown handle-key-event
             render-control!
             handle-control-events
@@ -1515,11 +1515,7 @@
             let
                 hud-fn $ js-cast hud! $ Fn String (JsNullish JsObject) (-> Unit)
               if (js-present? build-errors) (hud-fn |error build-errors)
-                do (hud-fn |ok~ nil) (clear-cache!) (clear-control-loop!) (handle-control-events) (remove-watch! *store :changes)
-                  add-watch! *store :changes $ fn (store prev) (render-app!) &unit
-                  render-app!
-                  calcit.js/set! js/window.onkeydown handle-key-event
-                  println "|Code updated."
+                do (hud-fn |ok~ nil) (clear-cache!) (clear-control-loop!) (handle-control-events) (render-app!) (calcit.js/set! js/window.onkeydown handle-key-event) (println "|Code updated.")
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
@@ -1902,7 +1898,7 @@
         '*tmp-changes $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *tmp-changes ([])
           :examples $ []
-          :schema $ quote $ Ref (List quatrefoil.schema/ScenePatch) (:open :cache)
+          :schema $ quote $ Ref (List quatrefoil.schema/ScenePatch)
         '>> $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn >> (states k)
             let
@@ -2945,7 +2941,7 @@
             :code $ quote $ let
                 *patches $ assert-type
                   ref $ []
-                  Ref (List quatrefoil.schema/ScenePatch) (:open :cache)
+                  Ref $ List quatrefoil.schema/ScenePatch
                 collect! $ fn (patch)
                   hint-fn $ Fn quatrefoil.schema/ScenePatch $ -> Unit
                   swap! *patches conj patch
@@ -3042,7 +3038,7 @@
                   {} $ :position $ [] 2 3 4
                 *patches $ assert-type
                   ref $ []
-                  Ref (List quatrefoil.schema/ScenePatch) (:open :cache)
+                  Ref $ List quatrefoil.schema/ScenePatch
               diff-tree before after ([])
                 fn (patch)
                   hint-fn $ Fn quatrefoil.schema/ScenePatch $ -> Unit
@@ -4620,7 +4616,7 @@
         '*global-tree $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *global-tree nil
           :examples $ []
-          :schema $ quote $ Ref (JsNullish quatrefoil.schema/RenderTree) (:open :cache)
+          :schema $ quote $ Ref (JsNullish quatrefoil.schema/RenderTree)
         '*loaded-objects $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *loaded-objects ({})
           :examples $ []
@@ -4628,7 +4624,7 @@
         '*proxied-dispatch $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *proxied-dispatch nil
           :examples $ []
-          :schema $ quote $ Ref (JsNullish quatrefoil.schema/DispatchFn) (:open :cache)
+          :schema $ quote $ Ref (JsNullish quatrefoil.schema/DispatchFn)
         '*viewer-angle $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *viewer-angle (&/ &PI 2)
           :examples $ []
