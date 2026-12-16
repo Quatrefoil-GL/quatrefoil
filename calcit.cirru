@@ -2839,7 +2839,7 @@
         'decode-material-map $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-material-map (value)
             match
-              try-decode-map-as value $ quote Nil
+              try-decode-map-as value $ quote Unit
               (:ok _)
                 assert-type ({}) (Map Tag quatrefoil.schema/MaterialValue)
               (:err _)
@@ -3064,8 +3064,8 @@
           :tests $ []
             %{} 'TestEntry (:name |selects-present-list-and-set-keys)
               :code $ quote $ let
-                  input $ {} (:a 1) (:b false) (:c nil)
-                  expected $ {} (:a 1) (:b false) (:c nil)
+                  input $ {} (:a 1) (:b false) (:c &unit)
+                  expected $ {} (:a 1) (:b false) (:c &unit)
                 assert= expected $ quatrefoil.dsl.diff/select-keys input $ [] :c :missing :b :a
                 assert= expected $ quatrefoil.dsl.diff/select-keys input $ #{} :a :b :c :missing
                 assert= ({})
@@ -4594,15 +4594,15 @@
     'quatrefoil.globals $ %{} 'FileEntry
       :defs $ {}
         '*global-camera $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defref *global-camera nil
+          :code $ quote $ defref *global-camera (empty-nullish)
           :examples $ []
           :schema $ quote $ Ref (JsNullish JsObject)
         '*global-composer $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defref *global-composer nil
+          :code $ quote $ defref *global-composer (empty-nullish)
           :examples $ []
           :schema $ quote $ Ref (JsNullish JsObject)
         '*global-renderer $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defref *global-renderer nil
+          :code $ quote $ defref *global-renderer (empty-nullish)
           :examples $ []
           :schema $ quote $ Ref (JsNullish JsObject)
         '*global-scene $ %{} 'CodeEntry (:doc |)
@@ -4614,7 +4614,7 @@
           :examples $ []
           :schema $ quote $ Ref Number
         '*global-tree $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defref *global-tree nil
+          :code $ quote $ defref *global-tree (empty-nullish)
           :examples $ []
           :schema $ quote $ Ref (JsNullish quatrefoil.schema/RenderTree)
         '*loaded-objects $ %{} 'CodeEntry (:doc |)
@@ -4622,7 +4622,7 @@
           :examples $ []
           :schema $ quote $ Ref (Map Tag JsObject)
         '*proxied-dispatch $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defref *proxied-dispatch nil
+          :code $ quote $ defref *proxied-dispatch (empty-nullish)
           :examples $ []
           :schema $ quote $ Ref (JsNullish quatrefoil.schema/DispatchFn)
         '*viewer-angle $ %{} 'CodeEntry (:doc |)
@@ -4633,6 +4633,13 @@
           :code $ quote $ defref *viewer-y-shift 0
           :examples $ []
           :schema $ quote $ Ref Number
+        'empty-nullish $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn empty-nullish () nil
+          :examples $ []
+          :schema $ quote $ Fn
+            -> $ JsNullish T
+            :generics T
+            :features :js-ffi
         'make-global-scene $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn make-global-scene () (calcit.js/new THREE/Scene)
           :examples $ []
@@ -4795,6 +4802,7 @@
           :examples $ []
           :schema $ quote $ Fn Component
             -> $ JsNullish RenderTree
+            :features :js-ffi
         'shape? $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn shape? (x)
             match x
