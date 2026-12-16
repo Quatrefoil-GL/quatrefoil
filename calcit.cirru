@@ -24,9 +24,13 @@
           :examples $ []
           :schema $ quote UnionDef
         'ambient-light $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn ambient-light (props & children) (create-element :ambient-light props children)
+          :code $ quote $ defmacro ambient-light (props & children)
+            quasiquote $ quatrefoil.alias/create-element :ambient-light ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'arrange-children $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn arrange-children (children0)
             let
@@ -39,9 +43,12 @@
                       v $ .unwrap cursor
                     or (map? v) (nil? v) (bool? v) (number? v) (string? v)
                 .unwrap cursor
-                -> children
-                  map-indexed $ fn (idx p) ([] idx p)
-                  , pairs-map
+                let
+                    init $ {}
+                  foldl
+                    map-indexed children $ fn (idx p) ([] idx p)
+                    , init $ fn (acc pair)
+                      let[] (idx p) pair $ assoc acc idx p
           :examples $ []
           :schema $ quote $ Fn (List C) (-> Dynamic) (:generics C) (:open :decode)
         'arrange-scene-children $ %{} 'CodeEntry (:doc |)
@@ -78,13 +85,21 @@
                 arrange-scene-children $ [] $ {} (7 child)
             :tags $ #{} :unit
         'box $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn box (props & children) (create-element :box props children)
+          :code $ quote $ defmacro box (props & children)
+            quasiquote $ quatrefoil.alias/create-element :box ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'buffer-object $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn buffer-object (props & children) (create-element :buffer-object props children)
+          :code $ quote $ defmacro buffer-object (props & children)
+            quasiquote $ quatrefoil.alias/create-element :buffer-object ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'create-element $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn create-element (el-name props children)
             Shape :name el-name :params
@@ -98,9 +113,13 @@
           :examples $ []
           :schema $ quote $ Map Tag quatrefoil.schema/MaterialValue
         'directional-light $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn directional-light (props & children) (create-element :directional-light props children)
+          :code $ quote $ defmacro directional-light (props & children)
+            quasiquote $ quatrefoil.alias/create-element :directional-light ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'flat-values $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defmacro flat-values (& points)
             &let
@@ -110,37 +129,69 @@
           :schema $ quote $ Macro (& Syntax)
             -> $ Expr Dynamic
         'group $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn group (props & children) (create-element :group props children)
+          :code $ quote $ defmacro group (props & children)
+            quasiquote $ quatrefoil.alias/create-element :group ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'line $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn line (props & children) (create-element :line props children)
+          :code $ quote $ defmacro line (props & children)
+            quasiquote $ quatrefoil.alias/create-element :line ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'line-segments $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn line-segments (props & children) (create-element :line-segments props children)
+          :code $ quote $ defmacro line-segments (props & children)
+            quasiquote $ quatrefoil.alias/create-element :line-segments ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'mesh-line $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn mesh-line (props & children) (create-element :mesh-line props children)
+          :code $ quote $ defmacro mesh-line (props & children)
+            quasiquote $ quatrefoil.alias/create-element :mesh-line ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'parametric $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn parametric (props & children) (create-element :parametric props children)
+          :code $ quote $ defmacro parametric (props & children)
+            quasiquote $ quatrefoil.alias/create-element :parametric ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'plane-reflector $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn plane-reflector (props & children) (create-element :plane-reflector props children)
+          :code $ quote $ defmacro plane-reflector (props & children)
+            quasiquote $ quatrefoil.alias/create-element :plane-reflector ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'point-light $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn point-light (props & children) (create-element :point-light props children)
+          :code $ quote $ defmacro point-light (props & children)
+            quasiquote $ quatrefoil.alias/create-element :point-light ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'polyhedron $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn polyhedron (props & children) (create-element :polyhedron props children)
+          :code $ quote $ defmacro polyhedron (props & children)
+            quasiquote $ quatrefoil.alias/create-element :polyhedron ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'prop-to-attribute-value $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn prop-to-attribute-value (v)
             match v
@@ -217,17 +268,17 @@
                 raw-opt $ match (get props :on)
                   (:some v) (Some v)
                   (:none) (get props :event)
+                empty-events $ assert-type ({}) (Map Tag quatrefoil.schema/EventHandler)
               match raw-opt
                 (:some raw)
                   match raw
                     (Map m)
-                      foldl (to-pairs m) ({})
-                        fn (acc pair)
-                          let[] (k v) pair $ match v
-                            (quatrefoil.schema/EventHandler h) (assoc acc k h)
-                            _ acc
-                    _ $ {}
-                (:none) ({})
+                      foldl (to-pairs m) empty-events $ fn (acc pair)
+                        let[] (k v) pair $ match v
+                          (quatrefoil.schema/EventHandler h) (assoc acc k h)
+                          _ acc
+                    _ empty-events
+                (:none) empty-events
           :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue)
             -> $ Map Tag quatrefoil.schema/EventHandler
@@ -281,9 +332,13 @@
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) Tag
             -> $ Option quatrefoil.schema/Vec3Value
         'rect-area-light $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn rect-area-light (props & children) (create-element :rect-area-light props children)
+          :code $ quote $ defmacro rect-area-light (props & children)
+            quasiquote $ quatrefoil.alias/create-element :rect-area-light ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'resolve-children $ %{} 'CodeEntry
           :doc "|Children with Options resolved: a some child is unwrapped, a none child is left out, other children stay."
           :code $ quote $ defn resolve-children (children)
@@ -321,46 +376,82 @@
           :schema $ quote $ Fn (List SceneChild)
             -> $ List ResolvedSceneChild
         'scene $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn scene (props & children) (create-element :scene props children)
+          :code $ quote $ defmacro scene (props & children)
+            quasiquote $ quatrefoil.alias/create-element :scene ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'shader-mesh $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn shader-mesh (props & children) (create-element :shader-mesh props children)
+          :code $ quote $ defmacro shader-mesh (props & children)
+            quasiquote $ quatrefoil.alias/create-element :shader-mesh ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'shape $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn shape (props & children) (create-element :shape props children)
+          :code $ quote $ defmacro shape (props & children)
+            quasiquote $ quatrefoil.alias/create-element :shape ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'some-object $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn some-object (props)
             create-element :some-object props $ []
           :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (-> Shape)
         'sphere $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn sphere (props & children) (create-element :sphere props children)
+          :code $ quote $ defmacro sphere (props & children)
+            quasiquote $ quatrefoil.alias/create-element :sphere ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'spline $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn spline (props & children) (create-element :spline props children)
+          :code $ quote $ defmacro spline (props & children)
+            quasiquote $ quatrefoil.alias/create-element :spline ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'spot-light $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn spot-light (props & children) (create-element :spot-light props children)
+          :code $ quote $ defmacro spot-light (props & children)
+            quasiquote $ quatrefoil.alias/create-element :spot-light ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'text $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn text (props & children) (create-element :text props children)
+          :code $ quote $ defmacro text (props & children)
+            quasiquote $ quatrefoil.alias/create-element :text ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'torus $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn torus (props & children) (create-element :torus props children)
+          :code $ quote $ defmacro torus (props & children)
+            quasiquote $ quatrefoil.alias/create-element :torus ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
         'tube $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn tube (props & children) (create-element :tube props children)
+          :code $ quote $ defmacro tube (props & children)
+            quasiquote $ quatrefoil.alias/create-element :tube ~props $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (& SceneChild) (-> Shape)
+          :schema $ quote $ Macro
+            Expr $ Map Tag quatrefoil.schema/PropValue
+            & $ Expr SceneChild
+            -> $ Expr Shape
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns quatrefoil.alias
           :require $ quatrefoil.schema :refer $ Shape Component comp? shape?
@@ -1040,11 +1131,12 @@
           :schema $ quote $ Fn (-> quatrefoil.schema/Component)
         'inline-shader $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defmacro inline-shader (name)
-            read-file $ str |shaders/ name
+            let
+                path $ str |shaders/ name
+              quasiquote $ include-text ~path
           :examples $ []
           :schema $ quote $ Macro (Expr String)
             -> $ Expr String
-            :capabilities :fs-read
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns quatrefoil.app.comp.shader
           :require
@@ -2106,7 +2198,7 @@
             if (&list:empty? body)
               quasiquote $ echo "|[Warn] invalid component body for" (quote ~comp-name) (quote ~params)
               quasiquote $ defn ~comp-name (~ params)
-                quatrefoil.schema/Component :name (quote ~comp-name) :tree $ nil->option $ &let () ~@body
+                quatrefoil.schema/Component :name (quote ~comp-name) :tree $ Some $ &let () ~@body
           :examples $ []
           :schema $ quote $ Macro SyntaxSymbol SyntaxList (& Syntax)
             -> $ Definition Fn
@@ -4013,11 +4105,12 @@
           :schema $ quote $ Fn Input (-> Number) (:generics Input) (:features :js-ffi)
         'load-file $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defmacro load-file (filename)
-            read-file $ str filename
+            let
+                path $ str filename
+              quasiquote $ include-text ~path
           :examples $ []
           :schema $ quote $ Macro (Expr String)
             -> $ Expr String
-            :capabilities :fs-read
         'load-font-resource $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn load-font-resource ()
             calcit.js/new Font $ js/JSON.parse $ load-file |assets/hind.json
