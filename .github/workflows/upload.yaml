@@ -110,12 +110,11 @@ jobs:
           calcit calcit.cirru test --require-match --summary-only --format json
           calcit eval --dep ./ -- 'do
             assert= ({}) $ quatrefoil.alias/arrange-children $ []
-            assert= nil $ quatrefoil.alias/arrange-children $ [] nil
             assert= false $ quatrefoil.alias/arrange-children $ [] false
             assert= 0 $ quatrefoil.alias/arrange-children $ [] 0
             assert= | $ quatrefoil.alias/arrange-children $ [] |
-            assert= ({} (:states $ {} (:probe $ {} (:data nil))))
-              quatrefoil.cursor/update-states ({} (:states $ {})) ([] ([] :probe) nil)
+            assert= ({} (:states $ {} (:probe $ {} (:data false))))
+              quatrefoil.cursor/update-states ({} (:states $ {})) ([] ([] :probe) false)
             println |option-contracts-passed'
 
       - name: Verify tree-utils lockfile

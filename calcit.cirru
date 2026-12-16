@@ -3064,8 +3064,8 @@
           :tests $ []
             %{} 'TestEntry (:name |selects-present-list-and-set-keys)
               :code $ quote $ let
-                  input $ {} (:a 1) (:b false) (:c nil)
-                  expected $ {} (:a 1) (:b false) (:c nil)
+                  input $ {} (:a 1) (:b false) (:c &unit)
+                  expected $ {} (:a 1) (:b false) (:c &unit)
                 assert= expected $ quatrefoil.dsl.diff/select-keys input $ [] :c :missing :b :a
                 assert= expected $ quatrefoil.dsl.diff/select-keys input $ #{} :a :b :c :missing
                 assert= ({})
