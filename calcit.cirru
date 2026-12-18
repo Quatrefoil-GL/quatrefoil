@@ -363,7 +363,6 @@
             foldl children
               assert-type ([]) (List ResolvedSceneChild)
               fn (acc child)
-                fn-type $ Fn (List ResolvedSceneChild) SceneChild $ -> (List ResolvedSceneChild)
                 match child
                   (Option optional)
                     match optional
@@ -872,7 +871,6 @@
                 rand-shift-fn $ js-cast rand_shift $ Fn Number Number (-> Number)
               .map (range n)
                 fn (i)
-                  fn-type $ Fn Number $ -> (List Number)
                   [] (rand-shift-fn 0 160) (rand-shift-fn 0 160) (rand-shift-fn 12 8) (rand-shift-fn 8 6) (rand-shift-fn 60 50)
           :examples $ []
           :schema $ quote $ Fn Number
@@ -1633,18 +1631,12 @@
               set-draco-loader! loader dracoLoader
               load-gltf! loader |https://cdn.tiye.me/gltf/fantasy_sakura/scene.gltf
                 fn (gltf)
-                  fn-type $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
                   swap! *loaded-objects assoc :sakura $ gltf-scene gltf
                   js/console.info "|gltf loaded"
                   render-app!
                   , &unit
-                fn (xhr)
-                  fn-type $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
-                  , &unit
-                fn (err)
-                  fn-type $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
-                  js/console.log err
-                  , &unit
+                fn (xhr) &unit
+                fn (err) (js/console.log err) &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
       :ns $ %{} 'NsEntry (:doc |)
@@ -2402,7 +2394,6 @@
                 js-number $ .-innerWidth $ js-cast js/window (quote quatrefoil.util.core/WindowMetricsHost)
                 js-number $ .-innerHeight $ js-cast js/window (quote quatrefoil.util.core/WindowMetricsHost)
               .setAnimationLoop renderer-host $ fn (t)
-                fn-type $ Fn Number (-> Unit) (:features :io :js-ffi :state)
                 let
                     t0 $ js-number t
                     prev-t @*global-time
@@ -2425,10 +2416,6 @@
                               assert-type ([])
                                 List $ Tuple Tag quatrefoil.schema/GamepadEventInfo
                               fn (acc item)
-                                fn-type $ Fn
-                                  List $ Tuple Tag quatrefoil.schema/GamepadEventInfo
-                                  Option $ Tuple Tag quatrefoil.schema/GamepadEventInfo
-                                  -> $ List $ Tuple Tag quatrefoil.schema/GamepadEventInfo
                                 match item
                                   (:some pair) (append acc pair)
                                   (:none) acc
@@ -2450,11 +2437,8 @@
                       , &unit
                     , &unit
                 , &unit
-              js-ffi.browser/element-add-event-listener! (js-ffi.browser/element-host canvas-el) |click $ fn (event)
-                fn-type $ Fn js-ffi.browser/EventHost (-> Unit) (:features :io :js-ffi :state)
-                on-canvas-click event
+              js-ffi.browser/element-add-event-listener! (js-ffi.browser/element-host canvas-el) |click $ fn (event) (on-canvas-click event)
               js-ffi.browser/add-event-listener! |resize $ fn (event)
-                fn-type $ Fn js-ffi.browser/EventHost (-> Unit) (:features :io :js-ffi :state)
                 let
                     cur-camera @*global-camera
                     cur-renderer @*global-renderer
@@ -2636,7 +2620,6 @@
             if (js-present? @*global-tree)
               let
                   collect! $ fn (x)
-                    fn-type $ Fn quatrefoil.schema/ScenePatch $ -> Unit
                     reset! *tmp-changes $ conj @*tmp-changes x
                     , &unit
                 reset! *tmp-changes $ []
@@ -4082,10 +4065,15 @@
           :code $ quote $ defn hit-coordinate (target)
             let
                 hit $ js-cast target 'quatrefoil.dsl.object3d-dom/IntersectionHost
-                coord $ .-coord $ unsafe-coerce (.-object hit) 'quatrefoil.dsl.object3d-dom/ObjectMetadataHost
-              if (js-present? coord)
-                Some $ quatrefoil.util.core/require-decoded $ try-decode-map-as coord (List Number)
-                , None
+              match
+                try-js-cast (.-object hit) 'quatrefoil.dsl.object3d-dom/ObjectMetadataHost
+                (:some metadata)
+                  let
+                      coord $ .-coord metadata
+                    if (js-present? coord)
+                      Some $ quatrefoil.util.core/require-decoded $ try-decode-map-as coord (List Number)
+                      , None
+                (:none) None
           :examples $ []
           :schema $ quote $ Fn JsObject
             -> $ Option $ List Number
@@ -4095,7 +4083,11 @@
           :code $ quote $ defn interactive-hit? (target pos hits)
             let
                 hit $ js-cast target 'quatrefoil.dsl.object3d-dom/IntersectionHost
-              js-present? $ .-event $ unsafe-coerce (.-object hit) 'quatrefoil.dsl.object3d-dom/ObjectMetadataHost
+              match
+                try-js-cast (.-object hit) 'quatrefoil.dsl.object3d-dom/ObjectMetadataHost
+                (:some metadata)
+                  js-present? $ .-event metadata
+                (:none) false
           :examples $ []
           :schema $ quote $ Fn JsObject Number JsArrayHost (-> Bool) (:features :js-ffi)
         'js-number $ %{} 'CodeEntry (:doc |)
@@ -4279,17 +4271,18 @@
                   read-vec3 $ [] 1 2 3
                 assert= ([] 4 5 6)
                   read-vec3 $ quaternion.vector/v3 4 5 6
-            %{} 'TestEntry (:name |rejects-non-triple-lists)
-              :code $ quote $ each
-                [] ([]) ([] 1 2) ([] 1 2 3 4)
-                fn (value)
-                  let
-                      rejected? $ ref false
-                    try (read-vec3 value)
-                      fn (message)
-                        assert= "|[Quatrefoil] expected exactly three Vec3 components" message
-                        reset! rejected? true
-                    assert= true $ deref rejected?
+            %{} 'TestEntry
+              :expect-trap "|[Quatrefoil] expected exactly three Vec3 components"
+              :name |rejects-non-triple-lists
+              :code $ quote $ read-vec3 ([])
+            %{} 'TestEntry
+              :expect-trap "|[Quatrefoil] expected exactly three Vec3 components"
+              :name |rejects-two-element-list
+              :code $ quote $ read-vec3 ([] 1 2)
+            %{} 'TestEntry
+              :expect-trap "|[Quatrefoil] expected exactly three Vec3 components"
+              :name |rejects-four-element-list
+              :code $ quote $ read-vec3 ([] 1 2 3 4)
         'set-geometry-attributes! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn set-geometry-attributes! (g attributes)
             &doseq (info attributes)
