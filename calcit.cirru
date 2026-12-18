@@ -344,7 +344,7 @@
           :code $ quote $ defn resolve-children (children)
             foldl children ([])
               fn (acc child)
-                hint-fn $ Fn (List Dynamic) Dynamic $ -> (List Dynamic)
+                fn-type $ Fn (List Dynamic) Dynamic $ -> (List Dynamic)
                 match
                   try-decode-map-as child $ Option Dynamic
                   (:ok optional)
@@ -363,7 +363,7 @@
             foldl children
               assert-type ([]) (List ResolvedSceneChild)
               fn (acc child)
-                hint-fn $ Fn (List ResolvedSceneChild) SceneChild $ -> (List ResolvedSceneChild)
+                fn-type $ Fn (List ResolvedSceneChild) SceneChild $ -> (List ResolvedSceneChild)
                 match child
                   (Option optional)
                     match optional
@@ -487,7 +487,7 @@
                     :position $ [] 0 1.2 -0.8
                   let
                       as-tree $ fn (t)
-                        hint-fn $ Fn quatrefoil.schema/RenderTree $ -> quatrefoil.schema/RenderTree
+                        fn-type $ Fn quatrefoil.schema/RenderTree $ -> quatrefoil.schema/RenderTree
                         , t
                     match tab
                       :portal $ as-tree $ comp-portal
@@ -872,7 +872,7 @@
                 rand-shift-fn $ js-cast rand_shift $ Fn Number Number (-> Number)
               .map (range n)
                 fn (i)
-                  hint-fn $ Fn Number $ -> (List Number)
+                  fn-type $ Fn Number $ -> (List Number)
                   [] (rand-shift-fn 0 160) (rand-shift-fn 0 160) (rand-shift-fn 12 8) (rand-shift-fn 8 6) (rand-shift-fn 60 50)
           :examples $ []
           :schema $ quote $ Fn Number
@@ -1633,16 +1633,16 @@
               set-draco-loader! loader dracoLoader
               load-gltf! loader |https://cdn.tiye.me/gltf/fantasy_sakura/scene.gltf
                 fn (gltf)
-                  hint-fn $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
+                  fn-type $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
                   swap! *loaded-objects assoc :sakura $ gltf-scene gltf
                   js/console.info "|gltf loaded"
                   render-app!
                   , &unit
                 fn (xhr)
-                  hint-fn $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
+                  fn-type $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
                   , &unit
                 fn (err)
-                  hint-fn $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
+                  fn-type $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
                   js/console.log err
                   , &unit
           :examples $ []
@@ -2402,7 +2402,7 @@
                 js-number $ .-innerWidth $ js-cast js/window (quote quatrefoil.util.core/WindowMetricsHost)
                 js-number $ .-innerHeight $ js-cast js/window (quote quatrefoil.util.core/WindowMetricsHost)
               .setAnimationLoop renderer-host $ fn (t)
-                hint-fn $ Fn Number (-> Unit) (:features :io :js-ffi :state)
+                fn-type $ Fn Number (-> Unit) (:features :io :js-ffi :state)
                 let
                     t0 $ js-number t
                     prev-t @*global-time
@@ -2425,7 +2425,7 @@
                               assert-type ([])
                                 List $ Tuple Tag quatrefoil.schema/GamepadEventInfo
                               fn (acc item)
-                                hint-fn $ Fn
+                                fn-type $ Fn
                                   List $ Tuple Tag quatrefoil.schema/GamepadEventInfo
                                   Option $ Tuple Tag quatrefoil.schema/GamepadEventInfo
                                   -> $ List $ Tuple Tag quatrefoil.schema/GamepadEventInfo
@@ -2451,10 +2451,10 @@
                     , &unit
                 , &unit
               js-ffi.browser/element-add-event-listener! (js-ffi.browser/element-host canvas-el) |click $ fn (event)
-                hint-fn $ Fn js-ffi.browser/EventHost (-> Unit) (:features :io :js-ffi :state)
+                fn-type $ Fn js-ffi.browser/EventHost (-> Unit) (:features :io :js-ffi :state)
                 on-canvas-click event
               js-ffi.browser/add-event-listener! |resize $ fn (event)
-                hint-fn $ Fn js-ffi.browser/EventHost (-> Unit) (:features :io :js-ffi :state)
+                fn-type $ Fn js-ffi.browser/EventHost (-> Unit) (:features :io :js-ffi :state)
                 let
                     cur-camera @*global-camera
                     cur-renderer @*global-renderer
@@ -2493,13 +2493,13 @@
                 controller-host $ js-cast controller $ quote quatrefoil.core/ControllerRayHost
                 raycaster $ js-cast (calcit.js/new THREE/Raycaster) (quote quatrefoil.core/ControllerRaycasterHost)
               .!addEventListener controller-host |selectstart $ fn (event)
-                hint-fn $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
+                fn-type $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
                 .setFromXRController raycaster controller-host
                 let
                     objects $ let
                         children $ calcit.js/js-array
                         collect! $ fn (x)
-                          hint-fn $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
+                          fn-type $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
                           .!push (js-cast children CoreJsArrayHost) x
                           , &unit
                       collect-children @*global-scene collect!
@@ -2636,7 +2636,7 @@
             if (js-present? @*global-tree)
               let
                   collect! $ fn (x)
-                    hint-fn $ Fn quatrefoil.schema/ScenePatch $ -> Unit
+                    fn-type $ Fn quatrefoil.schema/ScenePatch $ -> Unit
                     reset! *tmp-changes $ conj @*tmp-changes x
                     , &unit
                 reset! *tmp-changes $ []
@@ -2652,7 +2652,7 @@
           :doc "|Render a Component or Shape with separate state and action decoders for Quatrefoil events."
           :code $ quote $ defn render-canvas-with-dispatch! (markup read-state read-action on-event!)
             render-canvas! markup $ fn (op payload)
-              hint-fn $ Fn quatrefoil.schema/DispatchTarget (JsNullish quatrefoil.schema/StateValue) (-> Unit) (:features :io :js-ffi :state)
+              fn-type $ Fn quatrefoil.schema/DispatchTarget (JsNullish quatrefoil.schema/StateValue) (-> Unit) (:features :io :js-ffi :state)
               on-event! $ match (quatrefoil.cursor/read-dispatch-target op)
                 (List cursor)
                   quatrefoil.cursor/DispatchEvent :states cursor $ read-state payload
@@ -2955,7 +2955,7 @@
                 removed-keys $ difference prev-keys curr-keys
                 added-children $ -> (difference curr-keys prev-keys)
                   map $ fn (key)
-                    hint-fn $ Fn Number $ ->
+                    fn-type $ Fn Number $ ->
                       Tuple Number $ JsNullish quatrefoil.schema/Shape
                     [] key $ purify-tree $ .unwrap (get children key)
                 common-keys $ intersection prev-keys curr-keys
@@ -3035,7 +3035,7 @@
                   ref $ []
                   Ref $ List quatrefoil.schema/ScenePatch
                 collect! $ fn (patch)
-                  hint-fn $ Fn quatrefoil.schema/ScenePatch $ -> Unit
+                  fn-type $ Fn quatrefoil.schema/ScenePatch $ -> Unit
                   swap! *patches conj patch
                   , &unit
                 before $ {} (:kind :basic) (:opacity 0.5) (:visible true)
@@ -3123,7 +3123,7 @@
           :tests $ [] $ %{} 'TestEntry (:name |same-nested-components-keep-transform-diff)
             :code $ quote $ let
                 wrap $ fn (shape)
-                  hint-fn $ Fn quatrefoil.schema/Shape $ -> quatrefoil.schema/Component
+                  fn-type $ Fn quatrefoil.schema/Shape $ -> quatrefoil.schema/Component
                   quatrefoil.schema/Component :name 'outer :tree $ Some $ quatrefoil.schema/Component :name 'inner :tree (Some shape)
                 before $ wrap $ quatrefoil.alias/group ({})
                 after $ wrap $ quatrefoil.alias/group
@@ -3133,7 +3133,7 @@
                   Ref $ List quatrefoil.schema/ScenePatch
               diff-tree before after ([])
                 fn (patch)
-                  hint-fn $ Fn quatrefoil.schema/ScenePatch $ -> Unit
+                  fn-type $ Fn quatrefoil.schema/ScenePatch $ -> Unit
                   swap! *patches conj patch
                   , &unit
               assert= @*patches $ [] $ quatrefoil.schema/ScenePatch :coord ([]) :change
@@ -3349,7 +3349,7 @@
                         , coord
                       children $ -> (:children shape) &map:to-list $ map
                         fn (entry)
-                          hint-fn $ Fn (Tuple Number quatrefoil.schema/RenderTree)
+                          fn-type $ Fn (Tuple Number quatrefoil.schema/RenderTree)
                             -> $ Tuple Number JsObject
                             :features :js-ffi :state
                           let[] (child-key child) entry $ [] child-key $ build-tree (conj coord child-key) child
@@ -3606,7 +3606,7 @@
           :code $ quote $ defn create-parametric-element (params position rotation scale material)
             let
                 default-fn $ fn (a b data)
-                  hint-fn $ Fn Number Number (Option quatrefoil.schema/PropValue)
+                  fn-type $ Fn Number Number (Option quatrefoil.schema/PropValue)
                     -> $ List Number
                   [] a b 0
                 func $ match (get params :func)
@@ -3623,7 +3623,7 @@
                 stacks $ quatrefoil.util.core/prop-number-or params :stacks 10
                 geometry $ calcit.js/new ParametricGeometry
                   fn (u v target)
-                    hint-fn $ Fn Number Number JsObject (-> Unit) (:features :js-ffi)
+                    fn-type $ Fn Number Number JsObject (-> Unit) (:features :js-ffi)
                     let[] (x y z) (func u v data)
                       .set
                         js-cast target $ quote quatrefoil.dsl.object3d-dom/AxisSetterHost
@@ -3997,7 +3997,7 @@
           :code $ quote $ defn create-tube-element (params position rotation scale material)
             let
                 default-fn $ fn (t factor)
-                  hint-fn $ Fn Number quatrefoil.schema/PropValue $ -> (List Number)
+                  fn-type $ Fn Number quatrefoil.schema/PropValue $ -> (List Number)
                   [] t 0 0
                 points-fn $ match (get params :points-fn)
                   (:some v)
@@ -4015,10 +4015,10 @@
                   Fn Number Number (-> JsObject) (:features :js-ffi)
                   , Number (-> JsObject)
                 wrapped-fn $ fn (t _unused)
-                  hint-fn $ Fn Number Number (-> JsObject) (:features :js-ffi)
+                  fn-type $ Fn Number Number (-> JsObject) (:features :js-ffi)
                   let[] (x y z) (points-fn t factor)
                     js-object $ |get $ fn (idx)
-                      hint-fn $ Fn Number $ -> Number
+                      fn-type $ Fn Number $ -> Number
                       match idx (0 x) (1 y) (_ z)
                 tubular $ quatrefoil.util.core/prop-number-or params :tubular-segments $ quatrefoil.util.core/prop-number-or params :tubular 40
                 radial $ quatrefoil.util.core/prop-number-or params :radial-segments $ quatrefoil.util.core/prop-number-or params :radial 8
@@ -4143,7 +4143,7 @@
                           .intersectObjects raycaster $ let
                               children $ calcit.js/js-array
                               collect! $ fn (x)
-                                hint-fn $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
+                                fn-type $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
                                 push-array! children x
                                 , &unit
                             collect-children @*global-scene collect!
@@ -4949,7 +4949,7 @@
                 .-children $ js-cast element ObjectChildrenHost
                 , JsIterableHost
               fn (child idx _)
-                hint-fn $ Fn JsObject Number JsObject (-> Unit) (:features :io :js-ffi :state)
+                fn-type $ Fn JsObject Number JsObject (-> Unit) (:features :io :js-ffi :state)
                 collect! child
                 collect-children child collect!
             , &unit
