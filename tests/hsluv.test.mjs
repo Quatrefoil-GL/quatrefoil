@@ -6,7 +6,19 @@ import { createServer } from 'vite';
 
 test('HSLuv colors preserve all RGB channels', async () => {
   globalThis.document = { createElement: () => ({}) };
-  globalThis.window = { addEventListener: () => {}, navigator: { userAgent: 'node' } };
+  globalThis.window = {
+    innerWidth: 0,
+    innerHeight: 0,
+    devicePixelRatio: 1,
+    document: globalThis.document,
+    onbeforeunload: () => {},
+    matchMedia: () => ({}),
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    postMessage: () => {},
+    open: () => null,
+    navigator: { userAgent: 'node' },
+  };
   const vite = await createServer({
     server: { middlewareMode: true, ws: false },
     appType: 'custom',
