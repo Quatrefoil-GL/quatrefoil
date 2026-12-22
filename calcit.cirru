@@ -3,35 +3,29 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |quatrefoil
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'quatrefoil.app.main/main!) (:mode :js) (:reload-fn 'quatrefoil.app.main/reload!) (:target :browser)
-      :feature-policy $ {}
+    {} (:init-fn 'quatrefoil.app.main/main!) (:mode :js) (:reload-fn 'quatrefoil.app.main/reload!) (:target :browser)
       :modules $ [] |touch-control/ |pointed-prompt/ |quaternion/ |js-ffi/
-      :type-slots $ {}
   :files $ {}
     'quatrefoil.alias $ %{} 'FileEntry
       :defs $ {}
-        'DefaultMaterialValue $ %{} 'CodeEntry (:doc |)
+        'DefaultMaterialValue $ %{} 'CodeEntry
           :code $ quote $ defunion DefaultMaterialValue Tag Number
-          :examples $ []
           :schema $ quote UnionDef
-        'ResolvedSceneChild $ %{} 'CodeEntry (:doc |)
+        'ResolvedSceneChild $ %{} 'CodeEntry
           :code $ quote $ defunion ResolvedSceneChild quatrefoil.schema/RenderTree (Map Number quatrefoil.schema/RenderTree)
-          :examples $ []
           :schema $ quote UnionDef
         'SceneChild $ %{} 'CodeEntry
           :doc "|A scene child can be a render tree, an optional tree, or a Number-keyed child map."
           :code $ quote $ defunion SceneChild quatrefoil.schema/RenderTree (Option quatrefoil.schema/RenderTree) (Map Number quatrefoil.schema/RenderTree)
-          :examples $ []
           :schema $ quote UnionDef
-        'ambient-light $ %{} 'CodeEntry (:doc |)
+        'ambient-light $ %{} 'CodeEntry
           :code $ quote $ defmacro ambient-light (props & children)
             quasiquote $ quatrefoil.alias/create-element :ambient-light ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'arrange-children $ %{} 'CodeEntry (:doc |)
+        'arrange-children $ %{} 'CodeEntry
           :code $ quote $ defn arrange-children (children0)
             let
                 children $ resolve-children children0
@@ -51,9 +45,8 @@
                     map-indexed children $ fn (idx p) ([] idx p)
                     , init $ fn (acc pair)
                       let[] (idx p) pair $ assoc acc idx p
-          :examples $ []
           :schema $ quote $ Fn (List C) (-> Dynamic) (:generics C) (:open :decode)
-        'arrange-scene-children $ %{} 'CodeEntry (:doc |)
+        'arrange-scene-children $ %{} 'CodeEntry
           :code $ quote $ defn arrange-scene-children (children0)
             let
                 children $ resolve-scene-children children0
@@ -77,7 +70,6 @@
                           (quatrefoil.schema/Shape s) (assoc acc idx s)
                           (Map _) (raise "|nested child map not supported")
                       (:none) acc
-          :examples $ []
           :schema $ quote $ Fn (List SceneChild)
             -> $ Map Number quatrefoil.schema/RenderTree
           :tests $ [] $ %{} 'TestEntry (:name |preserves-optional-and-keyed-children)
@@ -90,115 +82,101 @@
                 {} $ 7 child
                 arrange-scene-children $ [] $ {} (7 child)
             :tags $ #{} :unit
-        'box $ %{} 'CodeEntry (:doc |)
+        'box $ %{} 'CodeEntry
           :code $ quote $ defmacro box (props & children)
             quasiquote $ quatrefoil.alias/create-element :box ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'buffer-object $ %{} 'CodeEntry (:doc |)
+        'buffer-object $ %{} 'CodeEntry
           :code $ quote $ defmacro buffer-object (props & children)
             quasiquote $ quatrefoil.alias/create-element :buffer-object ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'create-element $ %{} 'CodeEntry (:doc |)
+        'create-element $ %{} 'CodeEntry
           :code $ quote $ defn create-element (el-name props children)
             Shape :name el-name :params
               -> props (dissoc :material) (dissoc :event) (dissoc :position) (dissoc :scale) (dissoc :rotation) (dissoc :attributes) (dissoc :on)
               , :position (read-vector-prop props :position) :scale (read-vector-prop props :scale) :material (read-material-prop props) :rotation (read-rotation-prop props) :attributes (read-attributes-prop props) :event (read-event-prop props) :children $ arrange-scene-children children
-          :examples $ []
           :schema $ quote $ Fn Tag (Map Tag quatrefoil.schema/PropValue) (List SceneChild) (-> Shape)
         'default-material $ %{} 'CodeEntry (:doc "|Material of an element that gives no :material.")
           :code $ quote $ def default-material
             {} (:kind :mesh-basic) (:color 0xa0a0a0)
-          :examples $ []
           :schema $ quote $ Map Tag quatrefoil.schema/MaterialValue
-        'directional-light $ %{} 'CodeEntry (:doc |)
+        'directional-light $ %{} 'CodeEntry
           :code $ quote $ defmacro directional-light (props & children)
             quasiquote $ quatrefoil.alias/create-element :directional-light ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'flat-values $ %{} 'CodeEntry (:doc |)
+        'flat-values $ %{} 'CodeEntry
           :code $ quote $ defmacro flat-values (& points)
             &let
               chunk $ &list:concat & points
               quasiquote $ [] ~@chunk
-          :examples $ []
           :schema $ quote $ Macro (& Syntax)
             -> $ Expr Dynamic
-        'group $ %{} 'CodeEntry (:doc |)
+        'group $ %{} 'CodeEntry
           :code $ quote $ defmacro group (props & children)
             quasiquote $ quatrefoil.alias/create-element :group ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'line $ %{} 'CodeEntry (:doc |)
+        'line $ %{} 'CodeEntry
           :code $ quote $ defmacro line (props & children)
             quasiquote $ quatrefoil.alias/create-element :line ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'line-segments $ %{} 'CodeEntry (:doc |)
+        'line-segments $ %{} 'CodeEntry
           :code $ quote $ defmacro line-segments (props & children)
             quasiquote $ quatrefoil.alias/create-element :line-segments ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'mesh-line $ %{} 'CodeEntry (:doc |)
+        'mesh-line $ %{} 'CodeEntry
           :code $ quote $ defmacro mesh-line (props & children)
             quasiquote $ quatrefoil.alias/create-element :mesh-line ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'parametric $ %{} 'CodeEntry (:doc |)
+        'parametric $ %{} 'CodeEntry
           :code $ quote $ defmacro parametric (props & children)
             quasiquote $ quatrefoil.alias/create-element :parametric ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'plane-reflector $ %{} 'CodeEntry (:doc |)
+        'plane-reflector $ %{} 'CodeEntry
           :code $ quote $ defmacro plane-reflector (props & children)
             quasiquote $ quatrefoil.alias/create-element :plane-reflector ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'point-light $ %{} 'CodeEntry (:doc |)
+        'point-light $ %{} 'CodeEntry
           :code $ quote $ defmacro point-light (props & children)
             quasiquote $ quatrefoil.alias/create-element :point-light ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'polyhedron $ %{} 'CodeEntry (:doc |)
+        'polyhedron $ %{} 'CodeEntry
           :code $ quote $ defmacro polyhedron (props & children)
             quasiquote $ quatrefoil.alias/create-element :polyhedron ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'prop-to-attribute-value $ %{} 'CodeEntry (:doc |)
+        'prop-to-attribute-value $ %{} 'CodeEntry
           :code $ quote $ defn prop-to-attribute-value (v)
             match v
               (String s) s
@@ -212,9 +190,8 @@
                     (Number n) n
                     _ 0
               _ $ raise "|unsupported attribute value"
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/PropValue (-> quatrefoil.schema/AttributeValue)
-        'prop-to-material-value $ %{} 'CodeEntry (:doc |)
+        'prop-to-material-value $ %{} 'CodeEntry
           :code $ quote $ defn prop-to-material-value (v)
             match v
               (String s) s
@@ -232,9 +209,8 @@
                   fn (acc pair)
                     let[] (k u) pair $ assoc acc k $ prop-to-uniform u
               _ $ raise "|unsupported material value"
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/PropValue (-> quatrefoil.schema/MaterialValue)
-        'prop-to-uniform $ %{} 'CodeEntry (:doc |)
+        'prop-to-uniform $ %{} 'CodeEntry
           :code $ quote $ defn prop-to-uniform (v)
             match v
               (String s) s
@@ -248,9 +224,8 @@
                     (Number n) n
                     _ 0
               _ $ raise "|unsupported uniform value"
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/PropValue (-> quatrefoil.schema/UniformValue)
-        'read-attributes-prop $ %{} 'CodeEntry (:doc |)
+        'read-attributes-prop $ %{} 'CodeEntry
           :code $ quote $ defn read-attributes-prop (props)
             match (get props :attributes)
               (:some raw)
@@ -265,10 +240,9 @@
                         _ $ {}
                   _ $ []
               (:none) ([])
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue)
             -> $ List $ Map Tag quatrefoil.schema/AttributeValue
-        'read-event-prop $ %{} 'CodeEntry (:doc |)
+        'read-event-prop $ %{} 'CodeEntry
           :code $ quote $ defn read-event-prop (props)
             let
                 raw-opt $ match (get props :on)
@@ -285,10 +259,9 @@
                           _ acc
                     _ empty-events
                 (:none) empty-events
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue)
             -> $ Map Tag quatrefoil.schema/EventHandler
-        'read-material-prop $ %{} 'CodeEntry (:doc |)
+        'read-material-prop $ %{} 'CodeEntry
           :code $ quote $ defn read-material-prop (props)
             match (get props :material)
               (:some raw)
@@ -299,10 +272,9 @@
                         let[] (k v) pair $ assoc acc k $ prop-to-material-value v
                   _ default-material
               (:none) default-material
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue)
             -> $ Map Tag quatrefoil.schema/MaterialValue
-        'read-rotation-prop $ %{} 'CodeEntry (:doc |)
+        'read-rotation-prop $ %{} 'CodeEntry
           :code $ quote $ defn read-rotation-prop (props)
             match (get props :rotation)
               (:some raw)
@@ -314,10 +286,9 @@
                         _ 0
                   _ None
               (:none) None
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue)
             -> $ Option $ List Number
-        'read-vector-prop $ %{} 'CodeEntry (:doc |)
+        'read-vector-prop $ %{} 'CodeEntry
           :code $ quote $ defn read-vector-prop (props key)
             match (get props key)
               (:some raw)
@@ -334,13 +305,11 @@
                       _ $ raise $ str "|expected Vec3Value for " key
                   Some vec3
               (:none) None
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) Tag
             -> $ Option quatrefoil.schema/Vec3Value
-        'rect-area-light $ %{} 'CodeEntry (:doc |)
+        'rect-area-light $ %{} 'CodeEntry
           :code $ quote $ defmacro rect-area-light (props & children)
             quasiquote $ quatrefoil.alias/create-element :rect-area-light ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
@@ -358,7 +327,6 @@
                       (:some item) (append acc item)
                       (:none) acc
                   (:err _) (append acc child)
-          :examples $ []
           :schema $ quote $ Fn (List C)
             -> $ List Dynamic
             :generics C
@@ -377,92 +345,81 @@
                   (quatrefoil.schema/Component tree) (append acc tree)
                   (quatrefoil.schema/Shape tree) (append acc tree)
                   (Map keyed) (append acc keyed)
-          :examples $ []
           :schema $ quote $ Fn (List SceneChild)
             -> $ List ResolvedSceneChild
-        'scene $ %{} 'CodeEntry (:doc |)
+        'scene $ %{} 'CodeEntry
           :code $ quote $ defmacro scene (props & children)
             quasiquote $ quatrefoil.alias/create-element :scene ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'shader-mesh $ %{} 'CodeEntry (:doc |)
+        'shader-mesh $ %{} 'CodeEntry
           :code $ quote $ defmacro shader-mesh (props & children)
             quasiquote $ quatrefoil.alias/create-element :shader-mesh ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'shape $ %{} 'CodeEntry (:doc |)
+        'shape $ %{} 'CodeEntry
           :code $ quote $ defmacro shape (props & children)
             quasiquote $ quatrefoil.alias/create-element :shape ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'some-object $ %{} 'CodeEntry (:doc |)
+        'some-object $ %{} 'CodeEntry
           :code $ quote $ defn some-object (props)
             create-element :some-object props $ []
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (-> Shape)
-        'sphere $ %{} 'CodeEntry (:doc |)
+        'sphere $ %{} 'CodeEntry
           :code $ quote $ defmacro sphere (props & children)
             quasiquote $ quatrefoil.alias/create-element :sphere ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'spline $ %{} 'CodeEntry (:doc |)
+        'spline $ %{} 'CodeEntry
           :code $ quote $ defmacro spline (props & children)
             quasiquote $ quatrefoil.alias/create-element :spline ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'spot-light $ %{} 'CodeEntry (:doc |)
+        'spot-light $ %{} 'CodeEntry
           :code $ quote $ defmacro spot-light (props & children)
             quasiquote $ quatrefoil.alias/create-element :spot-light ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'text $ %{} 'CodeEntry (:doc |)
+        'text $ %{} 'CodeEntry
           :code $ quote $ defmacro text (props & children)
             quasiquote $ quatrefoil.alias/create-element :text ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'torus $ %{} 'CodeEntry (:doc |)
+        'torus $ %{} 'CodeEntry
           :code $ quote $ defmacro torus (props & children)
             quasiquote $ quatrefoil.alias/create-element :torus ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-        'tube $ %{} 'CodeEntry (:doc |)
+        'tube $ %{} 'CodeEntry
           :code $ quote $ defmacro tube (props & children)
             quasiquote $ quatrefoil.alias/create-element :tube ~props $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro
             Expr $ Map Tag quatrefoil.schema/PropValue
             & $ Expr SceneChild
             -> $ Expr Shape
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.alias
-          :require $ quatrefoil.schema :refer $ Shape Component comp? shape?
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.alias $ :require
+          quatrefoil.schema :refer $ Shape Component comp? shape?
     'quatrefoil.app.comp.container $ %{} 'FileEntry
       :defs $ {}
-        'comp-back $ %{} 'CodeEntry (:doc |)
+        'comp-back $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-back (on-back)
             box
               {} (:width 16) (:height 4) (:depth 6)
@@ -473,12 +430,11 @@
               text $ {} (:text |Back) (:size 4) (:depth 2)
                 :position $ [] 0 0 10
                 :material $ {} (:kind :mesh-lambert) (:color 0xffcccc)
-          :examples $ []
           :schema $ quote $ Fn
             Fn quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
             -> quatrefoil.schema/Component
             :features :io :js-ffi :state
-        'comp-container $ %{} 'CodeEntry (:doc |)
+        'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (store)
             let
                 states $ quatrefoil.util.core/state-map-or store :states $ {}
@@ -524,9 +480,8 @@
                           , quatrefoil.schema/RenderTree
                         assert-type None $ Option quatrefoil.schema/RenderTree
                     , opt-back
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
-        'comp-demo $ %{} 'CodeEntry (:doc |)
+        'comp-demo $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-demo ()
             group ({})
               box $ {} (:width 16) (:height 4) (:depth 6)
@@ -558,9 +513,8 @@
                   quatrefoil.schema/EventHandler :click $ fn (e d!) (d! :canvas nil)
               point-light $ {} (:color 0xffffff) (:intensity 2) (:distance 200)
                 :position $ [] 10 20 10
-          :examples $ []
           :schema $ quote $ Fn (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
-        'comp-gltf $ %{} 'CodeEntry (:doc |)
+        'comp-gltf $ %{} 'CodeEntry
           :code $ quote $ defn comp-gltf ()
             group ({})
               some-object $ {} (:key :sakura)
@@ -572,9 +526,8 @@
               point-light $ {} (:color 0x555555) (:intensity 2.4) (:distance 800)
                 :position $ [] 10 100 100
               ambient-light $ {} (:color 0xaaaaaa) (:intensity 1)
-          :examples $ []
           :schema $ quote $ Fn (-> quatrefoil.schema/Shape) (:features :js-ffi :state)
-        'comp-sphere-grid $ %{} 'CodeEntry (:doc |)
+        'comp-sphere-grid $ %{} 'CodeEntry
           :code $ quote $ defn comp-sphere-grid ()
             group ({})
               group ({}) & $ -> (range-3d 8)
@@ -593,9 +546,8 @@
                         :gamepad $ quatrefoil.schema/EventHandler :gamepad $ fn (info elapsed d!) (js/console.log "|second pad event" info) &unit
               point-light $ {} (:color 0xffffff) (:intensity 2) (:distance 200)
                 :position $ [] 10 20 10
-          :examples $ []
           :schema $ quote $ Fn (-> quatrefoil.schema/Shape) (:features :io :js-ffi :state)
-        'range-2d $ %{} 'CodeEntry (:doc |)
+        'range-2d $ %{} 'CodeEntry
           :code $ quote $ defn range-2d (n)
             ->
               range
@@ -607,10 +559,9 @@
                     inc $ negate n
                     , n
                   map $ fn (j) ([] i j)
-          :examples $ []
           :schema $ quote $ Fn Number
             -> $ List $ List Number
-        'range-3d $ %{} 'CodeEntry (:doc |)
+        'range-3d $ %{} 'CodeEntry
           :code $ quote $ defn range-3d (n)
             ->
               range
@@ -627,27 +578,25 @@
                         inc $ negate n
                         , n
                       map $ fn (k) ([] i j k)
-          :examples $ []
           :schema $ quote $ Fn Number
             -> $ List $ List Number
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.app.comp.container
-          :require
-            quatrefoil.alias :refer $ group box sphere point-light ambient-light scene text some-object
-            quatrefoil.core :refer $ defcomp >> hclx
-            quatrefoil.app.comp.todolist :refer $ comp-todolist
-            quatrefoil.app.comp.portal :refer $ comp-portal
-            quatrefoil.app.comp.lines :refer $ comp-lines comp-fly-city
-            quatrefoil.app.comp.shapes :refer $ comp-shapes comp-quilling
-            quatrefoil.app.comp.triflorum :refer $ comp-triflorum
-            quatrefoil.app.comp.mirror :refer $ comp-mirror
-            quatrefoil.app.comp.quat-tree :refer $ comp-quat-tree
-            quatrefoil.app.comp.control :refer $ comp-control-demo
-            quatrefoil.app.comp.shader :refer $ comp-shader
-            quatrefoil.globals :refer $ *loaded-objects
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.app.comp.container $ :require
+          quatrefoil.alias :refer $ group box sphere point-light ambient-light scene text some-object
+          quatrefoil.core :refer $ defcomp >> hclx
+          quatrefoil.app.comp.todolist :refer $ comp-todolist
+          quatrefoil.app.comp.portal :refer $ comp-portal
+          quatrefoil.app.comp.lines :refer $ comp-lines comp-fly-city
+          quatrefoil.app.comp.shapes :refer $ comp-shapes comp-quilling
+          quatrefoil.app.comp.triflorum :refer $ comp-triflorum
+          quatrefoil.app.comp.mirror :refer $ comp-mirror
+          quatrefoil.app.comp.quat-tree :refer $ comp-quat-tree
+          quatrefoil.app.comp.control :refer $ comp-control-demo
+          quatrefoil.app.comp.shader :refer $ comp-shader
+          quatrefoil.globals :refer $ *loaded-objects
     'quatrefoil.app.comp.control $ %{} 'FileEntry
       :defs $ {} $ 'comp-control-demo
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defcomp comp-control-demo (states)
             let
                 cursor $ quatrefoil.util.core/state-tags-or states :cursor $ []
@@ -698,19 +647,17 @@
                     d! cursor $ assoc state :on? v
                 point-light $ {} (:color 0xffffff) (:intensity 1) (:distance 200)
                   :position $ v3 20 40 50
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.app.comp.control
-          :require
-            quatrefoil.alias :refer $ group box sphere text line tube point-light
-            quatrefoil.core :refer $ defcomp hslx
-            quaternion.core :refer $ q* &q* v-scale q+
-            quaternion.vector :refer $ v3
-            quatrefoil.comp.control :refer $ comp-pin-point comp-value comp-value-2d comp-switch
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.app.comp.control $ :require
+          quatrefoil.alias :refer $ group box sphere text line tube point-light
+          quatrefoil.core :refer $ defcomp hslx
+          quaternion.core :refer $ q* &q* v-scale q+
+          quaternion.vector :refer $ v3
+          quatrefoil.comp.control :refer $ comp-pin-point comp-value comp-value-2d comp-switch
     'quatrefoil.app.comp.lines $ %{} 'FileEntry
       :defs $ {}
-        'cloud-fn $ %{} 'CodeEntry (:doc |)
+        'cloud-fn $ %{} 'CodeEntry
           :code $ quote $ defn cloud-fn (ratio factor)
             let
                 nums $ match factor
@@ -731,10 +678,9 @@
                 * r $ cos deg2
                 * 0.6 f2 r $ sin deg3
                 * r $ sin deg2
-          :examples $ []
           :schema $ quote $ Fn Number quatrefoil.schema/PropValue
             -> $ List Number
-        'comp-fly-city $ %{} 'CodeEntry (:doc |)
+        'comp-fly-city $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-fly-city (states)
             let
                 cursor $ quatrefoil.util.core/state-tags-or states :cursor $ []
@@ -797,9 +743,8 @@
                       quatrefoil.schema/EventHandler :click $ fn (e d!)
                         d! cursor $ assoc state :factor $ [] (rand-shift-fn 1 0.92) (rand-shift-fn 1 0.92) (rand-shift-fn 1 0.92)
                   ambient-light $ {} $ :color 0x444422
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
-        'comp-lines $ %{} 'CodeEntry (:doc |)
+        'comp-lines $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-lines ()
             group ({})
               text $ {} (:text |Lines) (:size 4) (:depth 1)
@@ -836,13 +781,11 @@
                 :material $ {} (:kind :mesh-standard) (:color 0xcccc77) (:opacity 1) (:transparent true)
               point-light $ {} (:color 0xffffff) (:intensity 1.4) (:distance 200)
                 :position $ [] 20 40 50
-          :examples $ []
           :schema $ quote $ Fn (-> quatrefoil.schema/Component) (:features :js-ffi)
-        'ffi-object $ %{} 'CodeEntry (:doc |)
+        'ffi-object $ %{} 'CodeEntry
           :code $ quote $ defn ffi-object (value) value
-          :examples $ []
           :schema $ quote $ Fn T (-> T) (:generics T) (:features :js-ffi)
-        'forward-lines $ %{} 'CodeEntry (:doc |)
+        'forward-lines $ %{} 'CodeEntry
           :code $ quote $ def forward-lines
             -> (range 20)
               map $ fn (idx)
@@ -852,9 +795,8 @@
                     :points $ [] ([] pos 0 -200) ([] pos 0 200)
                     :position $ [] 0 0 0
                     :material $ {} (:kind :line-dashed) (:color 0xccccff) (:opacity 0.3) (:transparent true) (:linewidth 2) (:gapSize 0.5) (:dashSize 0.5)
-          :examples $ []
           :schema $ quote $ List quatrefoil.schema/Shape
-        'horizontal-lines $ %{} 'CodeEntry (:doc |)
+        'horizontal-lines $ %{} 'CodeEntry
           :code $ quote $ def horizontal-lines
             -> (range 20)
               map $ fn (idx)
@@ -864,25 +806,22 @@
                     :points $ [] ([] -200 0 pos) ([] 200 0 pos)
                     :position $ [] 0 0 0
                     :material $ {} (:kind :line-dashed) (:color 0xccccff) (:opacity 0.3) (:transparent true) (:linewidth 2) (:gapSize 0.5) (:dashSize 0.5)
-          :examples $ []
           :schema $ quote $ List quatrefoil.schema/Shape
-        'js-number $ %{} 'CodeEntry (:doc |)
+        'js-number $ %{} 'CodeEntry
           :code $ quote $ defn js-number (value)
             quatrefoil.util.core/require-decoded $ try-decode-map-as value 'Number
-          :examples $ []
           :schema $ quote $ Fn Input (-> Number) (:generics Input) (:features :js-ffi)
-        'make-building-data $ %{} 'CodeEntry (:doc |)
+        'make-building-data $ %{} 'CodeEntry
           :code $ quote $ defn make-building-data (n)
             let
                 rand-shift-fn $ js-cast rand_shift $ Fn Number Number (-> Number)
               .map (range n)
                 fn (i)
                   [] (rand-shift-fn 0 160) (rand-shift-fn 0 160) (rand-shift-fn 12 8) (rand-shift-fn 8 6) (rand-shift-fn 60 50)
-          :examples $ []
           :schema $ quote $ Fn Number
             -> $ List $ List Number
             :features :js-ffi
-        'tube-fn $ %{} 'CodeEntry (:doc |)
+        'tube-fn $ %{} 'CodeEntry
           :code $ quote $ defn tube-fn (t factor)
             []
               *
@@ -892,19 +831,17 @@
               *
                 + 2 $ * t 20
                 cos $ * 40 t
-          :examples $ []
           :schema $ quote $ Fn Number quatrefoil.schema/PropValue
             -> $ List Number
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.app.comp.lines
-          :require
-            quatrefoil.alias :refer $ group box sphere text line line-segments mesh-line spline tube point-light ambient-light
-            quatrefoil.core :refer $ defcomp
-            |three :as THREE
-            |@calcit/std :refer $ rand_shift
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.app.comp.lines $ :require
+          quatrefoil.alias :refer $ group box sphere text line line-segments mesh-line spline tube point-light ambient-light
+          quatrefoil.core :refer $ defcomp
+          |three :as THREE
+          |@calcit/std :refer $ rand_shift
     'quatrefoil.app.comp.mirror $ %{} 'FileEntry
       :defs $ {}
-        'comp-mirror $ %{} 'CodeEntry (:doc |)
+        'comp-mirror $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-mirror (states)
             let
                 cursor $ quatrefoil.util.core/state-tags-or states :cursor $ []
@@ -933,24 +870,21 @@
                 point-light $ {} (:color 0xff8888) (:intensity 2) (:distance 200)
                   :position $ [] 10 0 0
                 ambient-light $ {} (:color 0x666666) (:intencity 1)
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
-        'heart-path $ %{} 'CodeEntry (:doc |)
+        'heart-path $ %{} 'CodeEntry
           :code $ quote $ def heart-path
             [] (quatrefoil.schema/ShapePathCommand :move-to 25 25) (quatrefoil.schema/ShapePathCommand :bezier-curve-to 25 25 20 50 0 50) (quatrefoil.schema/ShapePathCommand :bezier-curve-to -30 50 -30 15 -30 15) (quatrefoil.schema/ShapePathCommand :bezier-curve-to -30 -5 -10 -27 25 -45) (quatrefoil.schema/ShapePathCommand :bezier-curve-to 60 -22 80 -5 80 15) (quatrefoil.schema/ShapePathCommand :bezier-curve-to 80 15 80 50 50 50) (quatrefoil.schema/ShapePathCommand :bezier-curve-to 35 50 25 25 25 25)
-          :examples $ []
           :schema $ quote $ List quatrefoil.schema/ShapePathCommand
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.app.comp.mirror
-          :require
-            quatrefoil.alias :refer $ group box sphere shape text line spline tube plane-reflector point-light ambient-light
-            quatrefoil.core :refer $ defcomp
-            quatrefoil.math :refer $ rand-around
-            quaternion.vector :refer $ v-scale v3
-            |@calcit/std :refer $ rand
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.app.comp.mirror $ :require
+          quatrefoil.alias :refer $ group box sphere shape text line spline tube plane-reflector point-light ambient-light
+          quatrefoil.core :refer $ defcomp
+          quatrefoil.math :refer $ rand-around
+          quaternion.vector :refer $ v-scale v3
+          |@calcit/std :refer $ rand
     'quatrefoil.app.comp.portal $ %{} 'FileEntry
       :defs $ {}
-        'comp-portal $ %{} 'CodeEntry (:doc |)
+        'comp-portal $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-portal (on-change)
             group ({})
               comp-tab :todolist |Todolist ([] -40 30 0) on-change
@@ -968,12 +902,11 @@
               comp-tab :sphere-grid "|Sphere Grid" ([] -40 -30 0) on-change
               point-light $ {} (:color 0xffffff) (:intensity 1.4) (:distance 200)
                 :position $ [] 20 40 50
-          :examples $ []
           :schema $ quote $ Fn
             Fn Tag quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
             -> quatrefoil.schema/Component
             :features :io :js-ffi :state
-        'comp-tab $ %{} 'CodeEntry (:doc |)
+        'comp-tab $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-tab (k title position on-change)
             box
               {} (:width 16) (:height 4) (:depth 6) (:position position)
@@ -987,27 +920,23 @@
                 :position $ [] 0 0 4
                 :material $ {} (:kind :mesh-lambert) (:opacity 0.9) (:transparent true)
                   :color $ hsluvx 0 30 96
-          :examples $ []
           :schema $ quote $ Fn Tag String (List Number)
             Fn Tag quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
             -> quatrefoil.schema/Component
             :features :io :js-ffi :state
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.app.comp.portal
-          :require
-            quatrefoil.alias :refer $ group box sphere text ambient-light point-light
-            quatrefoil.core :refer $ defcomp hslx hsluvx
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.app.comp.portal $ :require
+          quatrefoil.alias :refer $ group box sphere text ambient-light point-light
+          quatrefoil.core :refer $ defcomp hslx hsluvx
     'quatrefoil.app.comp.quat-tree $ %{} 'FileEntry
       :defs $ {}
-        'TreeLine $ %{} 'CodeEntry (:doc |)
+        'TreeLine $ %{} 'CodeEntry
           :code $ quote $ defstruct TreeLine (:from quaternion.core/Quaternion) (:to quaternion.core/Quaternion) (:name Tag) (:line quaternion.core/Quaternion)
-          :examples $ []
           :schema $ quote StructDef
-        'TreeTransform $ %{} 'CodeEntry (:doc |)
+        'TreeTransform $ %{} 'CodeEntry
           :code $ quote $ defstruct TreeTransform (:name Tag) (:vector quaternion.core/Quaternion)
-          :examples $ []
           :schema $ quote StructDef
-        'comp-quat-tree $ %{} 'CodeEntry (:doc |)
+        'comp-quat-tree $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-quat-tree ()
             let
                 p0 $ quaternion 0 0 0 0
@@ -1032,9 +961,8 @@
                         :radial-segments 4
                         :position $ v3 -10 0 0
                         :material $ assoc tube-material :color $ pick-color (:name line)
-          :examples $ []
           :schema $ quote $ Fn (-> quatrefoil.schema/Component) (:features :js-ffi)
-        'generate-lines $ %{} 'CodeEntry (:doc |)
+        'generate-lines $ %{} 'CodeEntry
           :code $ quote $ defn generate-lines (base l0 level name)
             let
                 line-to $ &q+ base l0
@@ -1047,20 +975,17 @@
                       dec level
                       :name info
                 [] line
-          :examples $ []
           :schema $ quote $ Fn quaternion.core/Quaternion quaternion.core/Quaternion Number Tag
             -> $ List TreeLine
-        'leaf-material $ %{} 'CodeEntry (:doc |)
+        'leaf-material $ %{} 'CodeEntry
           :code $ quote $ def leaf-material
             {} (:kind :mesh-standard) (:color 0x66cc55) (:opacity 0.5) (:transparent true)
-          :examples $ []
           :schema $ quote $ Map Tag quatrefoil.app.materials/DemoMaterialValue
-        'pick-color $ %{} 'CodeEntry (:doc |)
+        'pick-color $ %{} 'CodeEntry
           :code $ quote $ defn pick-color (name)
             match name (:a 0xbbaaff) (:b 0x88bbff) (:c 0x77ccaa) (_ 0xffffff)
-          :examples $ []
           :schema $ quote $ Fn Tag (-> Number)
-        'straight-fn $ %{} 'CodeEntry (:doc |)
+        'straight-fn $ %{} 'CodeEntry
           :code $ quote $ defn straight-fn (t factor)
             match factor
               (Map factor0)
@@ -1088,33 +1013,29 @@
                       _ $ [] 0 0 0
                   (:none) ([] 0 0 0)
               _ $ [] 0 0 0
-          :examples $ []
           :schema $ quote $ Fn Number quatrefoil.schema/PropValue
             -> $ List Number
-        'transformers $ %{} 'CodeEntry (:doc |)
+        'transformers $ %{} 'CodeEntry
           :code $ quote $ def transformers
             []
               TreeTransform :name :a :vector $ quaternion 0.7 0.3 0.3 0.1
               TreeTransform :name :b :vector $ quaternion 0.7 0.2 -0.3 -0.43
               TreeTransform :name :c :vector $ quaternion 0.4 -0.44 0.12 0.33
-          :examples $ []
           :schema $ quote $ List TreeTransform
-        'tube-material $ %{} 'CodeEntry (:doc |)
+        'tube-material $ %{} 'CodeEntry
           :code $ quote $ def tube-material
             {} (:kind :mesh-standard) (:color 0xcccc77) (:opacity 1) (:transparent true)
-          :examples $ []
           :schema $ quote $ Map Tag quatrefoil.app.materials/DemoMaterialValue
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.app.comp.quat-tree
-          :require
-            quatrefoil.alias :refer $ group box sphere text line tube ambient-light point-light
-            quatrefoil.core :refer $ defcomp
-            quaternion.core :refer $ q* &q* q+ &q+ &q- q-length quaternion
-            quaternion.vector :refer $ v-scale %v3 v3
-            quatrefoil.app.materials :refer $ cover-line
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.app.comp.quat-tree $ :require
+          quatrefoil.alias :refer $ group box sphere text line tube ambient-light point-light
+          quatrefoil.core :refer $ defcomp
+          quaternion.core :refer $ q* &q* q+ &q+ &q- q-length quaternion
+          quaternion.vector :refer $ v-scale %v3 v3
+          quatrefoil.app.materials :refer $ cover-line
     'quatrefoil.app.comp.shader $ %{} 'FileEntry
       :defs $ {}
-        'comp-shader $ %{} 'CodeEntry (:doc |)
+        'comp-shader $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-shader ()
             group ({})
               shader-mesh $ {}
@@ -1131,43 +1052,37 @@
                   :transparent false
               point-light $ {} (:color 0xffffff) (:intensity 1.4) (:distance 200)
                 :position $ [] 20 40 50
-          :examples $ []
           :schema $ quote $ Fn (-> quatrefoil.schema/Component)
-        'inline-shader $ %{} 'CodeEntry (:doc |)
+        'inline-shader $ %{} 'CodeEntry
           :code $ quote $ defmacro inline-shader (name)
             let
                 path $ str |shaders/ name
               quasiquote $ include-text ~path
-          :examples $ []
           :schema $ quote $ Macro (Expr String)
             -> $ Expr String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.app.comp.shader
-          :require
-            quatrefoil.alias :refer $ group box sphere text line tube ambient-light point-light shader-mesh
-            quatrefoil.core :refer $ defcomp
-            quaternion.core :refer $ q* &q* v-scale q+ &q+ &q- q-length
-            quatrefoil.app.materials :refer $ cover-line
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.app.comp.shader $ :require
+          quatrefoil.alias :refer $ group box sphere text line tube ambient-light point-light shader-mesh
+          quatrefoil.core :refer $ defcomp
+          quaternion.core :refer $ q* &q* v-scale q+ &q+ &q- q-length
+          quatrefoil.app.materials :refer $ cover-line
     'quatrefoil.app.comp.shapes $ %{} 'FileEntry
       :defs $ {}
-        'box-material $ %{} 'CodeEntry (:doc |)
+        'box-material $ %{} 'CodeEntry
           :code $ quote $ def box-material
             {} (:kind :mesh-lambert) (:color 0x808080) (:opacity 0.6)
-          :examples $ []
           :schema $ quote $ Map Tag quatrefoil.app.materials/DemoMaterialValue
-        'bubble-material $ %{} 'CodeEntry (:doc |)
+        'bubble-material $ %{} 'CodeEntry
           :code $ quote $ def bubble-material
             {} (:kind :mesh-basic) (:color 0xffffff) (:opacity 1) (:transparent true)
-          :examples $ []
           :schema $ quote $ Map Tag quatrefoil.app.materials/DemoMaterialValue
-        'comp-bubble $ %{} 'CodeEntry (:doc |)
+        'comp-bubble $ %{} 'CodeEntry
           :code $ quote $ defn comp-bubble (position)
             group ({})
               sphere $ {} (:radius 1) (:emissive 0xffffff) (:metalness 0.8) (:color 0xffffff) (:emissiveIntensity 1) (:roughness 0) (:position position) (:material bubble-material)
               point-light $ {} (:color 0xffffff) (:intensity 2) (:distance 400) (:position position)
-          :examples $ []
           :schema $ quote $ Fn (List Number) (-> quatrefoil.schema/Shape) (:features :js-ffi)
-        'comp-quilling $ %{} 'CodeEntry (:doc |)
+        'comp-quilling $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-quilling ()
             group ({})
               ; comp-bubble $ [] 0 -80 0
@@ -1195,9 +1110,8 @@
                     :stacks 80
                     :position $ [] 0 -40 0
                     :material paper-material
-          :examples $ []
           :schema $ quote $ Fn (-> quatrefoil.schema/Component) (:features :js-ffi)
-        'comp-shapes $ %{} 'CodeEntry (:doc |)
+        'comp-shapes $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-shapes ()
             group ({})
               box $ {} (:width 1) (:height 10) (:depth 10)
@@ -1234,9 +1148,8 @@
                 :material $ {} (:kind :mesh-lambert) (:opacity 0.8) (:transparent true) (:color 0xfe2ec5)
               point-light $ {} (:color 0xffffff) (:intensity 1.4) (:distance 200)
                 :position $ [] 20 40 50
-          :examples $ []
           :schema $ quote $ Fn (-> quatrefoil.schema/Component) (:features :js-ffi)
-        'paper-fn $ %{} 'CodeEntry (:doc |)
+        'paper-fn $ %{} 'CodeEntry
           :code $ quote $ defn paper-fn (u v idx-option)
             let
                 idx $ match idx-option
@@ -1258,38 +1171,33 @@
                   * v scale (+ 1 u) 4 $ pow 0.9 $ / idx 4
                   * 4 $ sin t3
               [] x h y
-          :examples $ []
           :schema $ quote $ Fn Number Number (Option quatrefoil.schema/PropValue)
             -> $ List Number
-        'paper-material $ %{} 'CodeEntry (:doc |)
+        'paper-material $ %{} 'CodeEntry
           :code $ quote $ def paper-material
             {} (:kind :mesh-standard) (:roughness 0.99) (; :emissive 0x6611ee) (:metalness 0.02) (:transparent false) (:color 0x6666ff)
-          :examples $ []
           :schema $ quote $ Map Tag quatrefoil.app.materials/DemoMaterialValue
-        'wave-fn $ %{} 'CodeEntry (:doc |)
+        'wave-fn $ %{} 'CodeEntry
           :code $ quote $ defn wave-fn (u v data)
             [] (* 8 u)
               +
                 * 1 $ sin $ + (* 5 &PI v) (* 8 &PI u)
                 * 1 $ cos $ + (* 10 &PI v) (* 3 &PI u)
               * 8 v
-          :examples $ []
           :schema $ quote $ Fn Number Number (Option quatrefoil.schema/PropValue)
             -> $ List Number
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.app.comp.shapes
-          :require
-            quatrefoil.alias :refer $ group box sphere point-light scene text torus shape rect-area-light polyhedron plane-reflector parametric buffer-object flat-values ambient-light directional-light spot-light
-            quatrefoil.core :refer $ defcomp
-            |three :as THREE
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.app.comp.shapes $ :require
+          quatrefoil.alias :refer $ group box sphere point-light scene text torus shape rect-area-light polyhedron plane-reflector parametric buffer-object flat-values ambient-light directional-light spot-light
+          quatrefoil.core :refer $ defcomp
+          |three :as THREE
     'quatrefoil.app.comp.todolist $ %{} 'FileEntry
       :defs $ {}
-        'DomMouseEvent $ %{} 'CodeEntry (:doc |)
+        'DomMouseEvent $ %{} 'CodeEntry
           :code $ quote $ deftrait DomMouseEvent (:pageX 'Number) (:pageY 'Number)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'comp-task $ %{} 'CodeEntry (:doc |)
+        'comp-task $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-task (task idx)
             let
                 task-id $ quatrefoil.util.core/state-number-or task :id 0
@@ -1325,9 +1233,8 @@
                   :material $ {} (:kind :mesh-lambert) (:opacity 0.8) (:color 0xff5050) (:transparent true)
                   :event $ {} $ :click
                     quatrefoil.schema/EventHandler :click $ fn (event dispatch!) (dispatch! :delete-task task-id)
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap Number (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
-        'comp-todolist $ %{} 'CodeEntry (:doc |)
+        'comp-todolist $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-todolist (tasks)
             group ({})
               group
@@ -1362,17 +1269,15 @@
                         (:none) acc
               point-light $ {} (:color 0xffffff) (:intensity 1.4) (:distance 200)
                 :position $ [] 0 20 50
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.app.comp.todolist
-          :require
-            quatrefoil.alias :refer $ group box sphere point-light scene text
-            quatrefoil.core :refer $ defcomp
-            pointed-prompt.core :refer $ prompt-at!
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.app.comp.todolist $ :require
+          quatrefoil.alias :refer $ group box sphere point-light scene text
+          quatrefoil.core :refer $ defcomp
+          pointed-prompt.core :refer $ prompt-at!
     'quatrefoil.app.comp.triflorum $ %{} 'FileEntry
       :defs $ {}
-        'comp-triflorum $ %{} 'CodeEntry (:doc |)
+        'comp-triflorum $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-triflorum ()
             group ({}) & $ concat
               -> (range 100)
@@ -1439,15 +1344,13 @@
                   :material $ {} (:kind :mesh-standard) (:color 0x336622) (:opacity 1) (:transparent true)
                 point-light $ {} (:color 0xffffff) (:intensity 1.4) (:distance 200)
                   :position $ [] 0 20 50
-          :examples $ []
           :schema $ quote $ Fn (-> quatrefoil.schema/Component) (:features :js-ffi)
-        'main-branch-fn $ %{} 'CodeEntry (:doc |)
+        'main-branch-fn $ %{} 'CodeEntry
           :code $ quote $ defn main-branch-fn (ratio factor)
             [] 0 (* -20 ratio) 0
-          :examples $ []
           :schema $ quote $ Fn Number quatrefoil.schema/PropValue
             -> $ List Number
-        'petal-fn $ %{} 'CodeEntry (:doc |)
+        'petal-fn $ %{} 'CodeEntry
           :code $ quote $ defn petal-fn (ratio factor)
             let
                 i $ match factor
@@ -1482,10 +1385,9 @@
                         * radius $ sin theta0
                     - 1 ratio
                 (:v3 x y z) ([] x y z)
-          :examples $ []
           :schema $ quote $ Fn Number quatrefoil.schema/PropValue
             -> $ List Number
-        'yarn-fn $ %{} 'CodeEntry (:doc |)
+        'yarn-fn $ %{} 'CodeEntry
           :code $ quote $ defn yarn-fn (ratio factor)
             let
                 i $ match factor
@@ -1504,37 +1406,32 @@
                 * 1.0
                   sqrt $ + 2 i
                   sin theta
-          :examples $ []
           :schema $ quote $ Fn Number quatrefoil.schema/PropValue
             -> $ List Number
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.app.comp.triflorum
-          :require
-            quatrefoil.alias :refer $ group box sphere text line tube polyhedron point-light
-            quatrefoil.core :refer $ defcomp
-            quaternion.vector :refer $ v+ v-scale %v3 v3
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.app.comp.triflorum $ :require
+          quatrefoil.alias :refer $ group box sphere text line tube polyhedron point-light
+          quatrefoil.core :refer $ defcomp
+          quaternion.vector :refer $ v+ v-scale %v3 v3
     'quatrefoil.app.main $ %{} 'FileEntry
       :defs $ {}
-        '*store $ %{} 'CodeEntry (:doc |)
+        '*store $ %{} 'CodeEntry
           :code $ quote $ defref *store
             {}
               :tasks $ {} $ 100
                 {} (:id 100) (:text "|Initial task") (:done? false)
               :states $ {} $ :cursor ([])
-          :examples $ []
           :schema $ quote $ Ref quatrefoil.schema/StateMap
-        'DracoLoaderHost $ %{} 'CodeEntry (:doc |)
+        'DracoLoaderHost $ %{} 'CodeEntry
           :code $ quote $ deftrait DracoLoaderHost
             .setDecoderPath $ Fn DracoLoaderHost String $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'GltfHost $ %{} 'CodeEntry (:doc |)
+        'GltfHost $ %{} 'CodeEntry
           :code $ quote $ deftrait GltfHost (:scene 'JsObject)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'GltfLoaderHost $ %{} 'CodeEntry (:doc |)
+        'GltfLoaderHost $ %{} 'CodeEntry
           :code $ quote $ deftrait GltfLoaderHost
             .setDRACOLoader $ Fn Self quatrefoil.app.main/DracoLoaderHost $ -> Unit
             .load $ Fn Self String
@@ -1542,10 +1439,9 @@
               Fn JsObject (-> Unit) (:features :io :js-ffi :state)
               Fn JsObject (-> Unit) (:features :io :js-ffi :state)
               -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op op-data)
             match op
               (List cursor)
@@ -1560,32 +1456,27 @@
                   reset! *store store
                   render-app!
                   , &unit
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/DispatchTarget (JsNullish quatrefoil.schema/StateValue) (-> Unit) (:features :io :js-ffi :state)
-        'ffi-object $ %{} 'CodeEntry (:doc |)
+        'ffi-object $ %{} 'CodeEntry
           :code $ quote $ defn ffi-object (value) value
-          :examples $ []
           :schema $ quote $ Fn T (-> T) (:generics T) (:features :js-ffi)
-        'gltf-scene $ %{} 'CodeEntry (:doc |)
+        'gltf-scene $ %{} 'CodeEntry
           :code $ quote $ defn gltf-scene (gltf)
             (js-cast gltf 'quatrefoil.app.main/GltfHost) :scene
-          :examples $ []
           :schema $ quote $ Fn JsObject (-> JsObject) (:features :js-ffi)
-        'js-number $ %{} 'CodeEntry (:doc |)
+        'js-number $ %{} 'CodeEntry
           :code $ quote $ defn js-number (value)
             quatrefoil.util.core/require-decoded $ try-decode-map-as value 'Number
-          :examples $ []
           :schema $ quote $ Fn Input (-> Number) (:generics Input) (:features :js-ffi)
-        'load-gltf! $ %{} 'CodeEntry (:doc |)
+        'load-gltf! $ %{} 'CodeEntry
           :code $ quote $ defn load-gltf! (loader url on-load on-progress on-error) (.load loader url on-load on-progress on-error) &unit
-          :examples $ []
           :schema $ quote $ Fn GltfLoaderHost String
             Fn JsObject (-> Unit) (:features :io :js-ffi :state)
             Fn JsObject (-> Unit) (:features :io :js-ffi :state)
             Fn JsObject (-> Unit) (:features :io :js-ffi :state)
             -> Unit
             :features :io :js-ffi :state
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! () (calcit.js/load-console-formatter!)
             (js-cast inject_tree_methods (Fn (-> Unit)))
             start-loading-sakura!
@@ -1606,31 +1497,26 @@
             init-controls!
             println "|App started!"
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! ()
             let
                 hud-fn $ js-cast hud! $ Fn String (JsNullish JsObject) (-> Unit)
               if (js-present? build-errors) (hud-fn |error build-errors)
                 do (hud-fn |ok~ nil) (clear-cache!) (clear-control-loop!) (handle-control-events) (render-app!) (calcit.js/set! js/window.onkeydown handle-key-event) (println "|Code updated.")
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! () (; println "|Render app:")
             render-canvas! (comp-container @*store) dispatch!
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'set-decoder-path! $ %{} 'CodeEntry (:doc |)
+        'set-decoder-path! $ %{} 'CodeEntry
           :code $ quote $ defn set-decoder-path! (loader path) (.setDecoderPath loader path) &unit
-          :examples $ []
           :schema $ quote $ Fn DracoLoaderHost String (-> Unit) (:features :js-ffi)
-        'set-draco-loader! $ %{} 'CodeEntry (:doc |)
+        'set-draco-loader! $ %{} 'CodeEntry
           :code $ quote $ defn set-draco-loader! (loader draco-loader) (.setDRACOLoader loader draco-loader) &unit
-          :examples $ []
           :schema $ quote $ Fn GltfLoaderHost DracoLoaderHost (-> Unit) (:features :js-ffi)
-        'start-loading-sakura! $ %{} 'CodeEntry (:doc |)
+        'start-loading-sakura! $ %{} 'CodeEntry
           :code $ quote $ defn start-loading-sakura! ()
             let
                 loader $ js-cast (calcit.js/new GLTFLoader) GltfLoaderHost
@@ -1645,42 +1531,38 @@
                   , &unit
                 fn (xhr) &unit
                 fn (err) (js/console.log err) &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.app.main
-          :require
-            quatrefoil.core :refer $ render-canvas! *global-tree clear-cache! init-renderer! init-controls! handle-key-event handle-control-events
-            quatrefoil.globals :refer $ *loaded-objects
-            quatrefoil.app.comp.container :refer $ comp-container
-            quatrefoil.dsl.object3d-dom :refer $ on-canvas-click
-            quatrefoil.app.updater :refer $ updater
-            quaternion.vector :refer $ v3
-            |three :as THREE
-            touch-control.core :refer $ render-control! control-states start-control-loop! clear-control-loop!
-            |bottom-tip :default hud!
-            |./calcit.build-errors :default build-errors
-            quatrefoil.dsl.object3d-dom :refer $ set-perspective-camera!
-            |three/examples/jsm/postprocessing/UnrealBloomPass :refer $ UnrealBloomPass
-            |three/examples/jsm/loaders/GLTFLoader :refer $ GLTFLoader
-            |three/examples/jsm/loaders/DRACOLoader :refer $ DRACOLoader
-            |@quatrefoil/utils :refer $ inject_tree_methods
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.app.main $ :require
+          quatrefoil.core :refer $ render-canvas! *global-tree clear-cache! init-renderer! init-controls! handle-key-event handle-control-events
+          quatrefoil.globals :refer $ *loaded-objects
+          quatrefoil.app.comp.container :refer $ comp-container
+          quatrefoil.dsl.object3d-dom :refer $ on-canvas-click
+          quatrefoil.app.updater :refer $ updater
+          quaternion.vector :refer $ v3
+          |three :as THREE
+          touch-control.core :refer $ render-control! control-states start-control-loop! clear-control-loop!
+          |bottom-tip :default hud!
+          |./calcit.build-errors :default build-errors
+          quatrefoil.dsl.object3d-dom :refer $ set-perspective-camera!
+          |three/examples/jsm/postprocessing/UnrealBloomPass :refer $ UnrealBloomPass
+          |three/examples/jsm/loaders/GLTFLoader :refer $ GLTFLoader
+          |three/examples/jsm/loaders/DRACOLoader :refer $ DRACOLoader
+          |@quatrefoil/utils :refer $ inject_tree_methods
     'quatrefoil.app.materials $ %{} 'FileEntry
       :defs $ {}
-        'DemoMaterialValue $ %{} 'CodeEntry (:doc |)
+        'DemoMaterialValue $ %{} 'CodeEntry
           :code $ quote $ defunion DemoMaterialValue Tag Number Bool
-          :examples $ []
           :schema $ quote UnionDef
-        'cover-line $ %{} 'CodeEntry (:doc |)
+        'cover-line $ %{} 'CodeEntry
           :code $ quote $ def cover-line
             {} (:kind :line-basic) (:color 0xaaaaff) (:opacity 0.9) (:transparent true)
-          :examples $ []
           :schema $ quote $ Map Tag DemoMaterialValue
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.app.materials
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.app.materials
     'quatrefoil.app.updater $ %{} 'FileEntry
       :defs $ {} $ 'updater
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defn updater (store op op-data)
             match op
               :states $ update-states store op-data
@@ -1740,16 +1622,14 @@
                   task $ quatrefoil.util.core/state-map-or tasks task-id $ {}
                 assoc store :tasks $ assoc tasks task-id $ assoc task :text text
               _ store
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap Tag (JsNullish quatrefoil.schema/StateValue) (-> quatrefoil.schema/StateMap) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.app.updater
-          :require
-            quatrefoil.cursor :refer $ update-states
-            js-ffi.shared :as shared
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.app.updater $ :require
+          quatrefoil.cursor :refer $ update-states
+          js-ffi.shared :as shared
     'quatrefoil.comp.control $ %{} 'FileEntry
       :defs $ {}
-        'comp-2d-control $ %{} 'CodeEntry (:doc |)
+        'comp-2d-control $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-2d-control (state cursor field position speed color)
             sphere $ {} (:radius 1) (:emissive 0xffffff) (:metalness 0.8) (:color 0x00ff00) (:emissiveIntensity 1) (:roughness 0) (:position position)
               :material $ {} (:kind :mesh-basic) (:color color) (:opacity 0.3) (:transparent true)
@@ -1762,9 +1642,8 @@
                       dx $ * speed elapse $ .unwrap-or (nth delta 0) 0
                       dy $ * speed elapse $ .unwrap-or (nth delta 1) 0
                     d! cursor $ assoc state field $ [] (+ x0 dx) (+ y0 dy)
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap (List Tag) Tag quatrefoil.schema/Vec3Value Number Number (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
-        'comp-pin-point $ %{} 'CodeEntry (:doc |)
+        'comp-pin-point $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-pin-point (options on-change)
             let
                 position $ match (get options :position)
@@ -1824,12 +1703,11 @@
                       (:none)
                         assert-type None $ Option quatrefoil.schema/RenderTree
                   , opt-label
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue)
             Fn quaternion.vector/V3 quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
             -> quatrefoil.schema/Component
             :features :io :js-ffi :state
-        'comp-switch $ %{} 'CodeEntry (:doc |)
+        'comp-switch $ %{} 'CodeEntry
           :code $ quote $ defn comp-switch (options on-toggle)
             let
                 value $ quatrefoil.util.core/prop-bool-or options :value false
@@ -1853,12 +1731,11 @@
                   :material $ {} (:kind :mesh-lambert) (:color text-color) (:opacity 0.9) (:transparent true)
                   :size 2
                   :depth 0.5
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue)
             Fn Bool quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
             -> quatrefoil.schema/Shape
             :features :io :js-ffi :state
-        'comp-value $ %{} 'CodeEntry (:doc |)
+        'comp-value $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-value (options on-change)
             let
                 value $ quatrefoil.util.core/prop-number-or options :value 0
@@ -1910,12 +1787,11 @@
                         , quatrefoil.schema/RenderTree
                       assert-type None $ Option quatrefoil.schema/RenderTree
                   , opt-text
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue)
             Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
             -> quatrefoil.schema/Component
             :features :io :js-ffi :state
-        'comp-value-2d $ %{} 'CodeEntry (:doc |)
+        'comp-value-2d $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-value-2d (options on-change)
             let
                 v $ quatrefoil.util.core/prop-numbers-or options :value $ [] 0 0
@@ -1971,174 +1847,147 @@
                         , quatrefoil.schema/RenderTree
                       assert-type None $ Option quatrefoil.schema/RenderTree
                   , opt-text
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue)
             Fn (List Number) quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
             -> quatrefoil.schema/Component
             :features :io :js-ffi :state
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.comp.control
-          :require
-            quatrefoil.alias :refer $ group box sphere text line tube point-light
-            quatrefoil.core :refer $ defcomp
-            quaternion.core :refer $ q* &q* q+
-            quaternion.vector :refer $ v-scale &v+ v+ v3
-            quatrefoil.app.materials :refer $ cover-line
-            quatrefoil.core :refer $ to-viewer-axis
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.comp.control $ :require
+          quatrefoil.alias :refer $ group box sphere text line tube point-light
+          quatrefoil.core :refer $ defcomp
+          quaternion.core :refer $ q* &q* q+
+          quaternion.vector :refer $ v-scale &v+ v+ v3
+          quatrefoil.app.materials :refer $ cover-line
+          quatrefoil.core :refer $ to-viewer-axis
     'quatrefoil.core $ %{} 'FileEntry
       :defs $ {}
-        '*tmp-changes $ %{} 'CodeEntry (:doc |)
+        '*tmp-changes $ %{} 'CodeEntry
           :code $ quote $ defref *tmp-changes ([])
-          :examples $ []
           :schema $ quote $ Ref (List quatrefoil.schema/ScenePatch)
-        '>> $ %{} 'CodeEntry (:doc |)
+        '>> $ %{} 'CodeEntry
           :code $ quote $ defn >> (states k)
             let
                 parent-cursor $ quatrefoil.util.core/state-tags-or states :cursor $ []
                 branch $ quatrefoil.util.core/state-map-or states k $ {}
               assoc branch :cursor $ append parent-cursor k
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap Tag (-> quatrefoil.schema/StateMap) (:features :js-ffi)
-        'CameraControl $ %{} 'CodeEntry (:doc |)
+        'CameraControl $ %{} 'CodeEntry
           :code $ quote $ defenum CameraControl (:shift Number) (:angle Number) (:move Number Number Number)
-          :examples $ []
           :schema $ quote EnumDef
-        'CameraPositionHost $ %{} 'CodeEntry (:doc |)
+        'CameraPositionHost $ %{} 'CodeEntry
           :code $ quote $ deftrait CameraPositionHost (:position 'VectorCoordinatesHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'ControllerModelFactoryHost $ %{} 'CodeEntry (:doc |)
+        'ControllerModelFactoryHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ControllerModelFactoryHost
             .createControllerModel $ Fn quatrefoil.core/ControllerModelFactoryHost quatrefoil.core/Object3DGroupHost $ -> quatrefoil.core/Object3DGroupHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'ControllerRayHost $ %{} 'CodeEntry (:doc |)
+        'ControllerRayHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ControllerRayHost (:matrixWorld 'JsObject)
             .addEventListener $ Fn quatrefoil.core/ControllerRayHost String
               Fn JsObject (-> Unit) (:features :io :js-ffi :state)
               -> Unit
             :rotation 'quatrefoil.core/VectorCoordinatesHost
-          :examples $ []
           :ffi $ {} (:kind :external-object) (:platform :browser)
           :schema $ quote Trait
-        'ControllerRaycasterHost $ %{} 'CodeEntry (:doc |)
+        'ControllerRaycasterHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ControllerRaycasterHost
             .setFromXRController $ Fn quatrefoil.core/ControllerRaycasterHost quatrefoil.core/ControllerRayHost $ -> quatrefoil.core/ControllerRaycasterHost
             .intersectObjects $ Fn quatrefoil.core/ControllerRaycasterHost JsObject $ -> quatrefoil.dsl.object3d-dom/JsArrayHost
-          :examples $ []
           :ffi $ {} (:kind :external-object) (:platform :browser)
           :schema $ quote Trait
-        'CoreBufferGeometryHost $ %{} 'CodeEntry (:doc |)
+        'CoreBufferGeometryHost $ %{} 'CodeEntry
           :code $ quote $ deftrait CoreBufferGeometryHost
             .setFromPoints $ Fn CoreBufferGeometryHost JsObject $ -> JsObject
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'CoreJsArrayHost $ %{} 'CodeEntry (:doc |)
+        'CoreJsArrayHost $ %{} 'CodeEntry
           :code $ quote $ deftrait CoreJsArrayHost
             .push $ Fn Self JsObject $ -> Number
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'GamepadButtonHost $ %{} 'CodeEntry (:doc |)
+        'GamepadButtonHost $ %{} 'CodeEntry
           :code $ quote $ deftrait GamepadButtonHost (:value 'Number)
-          :examples $ []
           :ffi $ {} (:kind :external-object) (:platform :browser)
           :schema $ quote Trait
-        'GamepadCollectionHost $ %{} 'CodeEntry (:doc |)
+        'GamepadCollectionHost $ %{} 'CodeEntry
           :code $ quote $ deftrait GamepadCollectionHost (:length 'Number)
             .at $ Fn Self Number $ -> (JsNullish JsObject)
-          :examples $ []
           :ffi $ {} (:kind :external-object) (:platform :browser)
           :schema $ quote Trait
-        'GamepadHost $ %{} 'CodeEntry (:doc |)
+        'GamepadHost $ %{} 'CodeEntry
           :code $ quote $ deftrait GamepadHost (:axes 'quatrefoil.core/GamepadCollectionHost) (:buttons 'quatrefoil.core/GamepadCollectionHost)
-          :examples $ []
           :ffi $ {} (:kind :external-object) (:platform :browser)
           :schema $ quote Trait
-        'HandModelFactoryHost $ %{} 'CodeEntry (:doc |)
+        'HandModelFactoryHost $ %{} 'CodeEntry
           :code $ quote $ deftrait HandModelFactoryHost
             .createHandModel $ Fn quatrefoil.core/HandModelFactoryHost quatrefoil.core/Object3DGroupHost $ -> quatrefoil.core/Object3DGroupHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'HsluvHost $ %{} 'CodeEntry (:doc |)
+        'HsluvHost $ %{} 'CodeEntry
           :code $ quote $ deftrait HsluvHost (:hsluv_h 'Number) (:hsluv_s 'Number) (:hsluv_l 'Number) (:rgb_r 'Number) (:rgb_g 'Number) (:rgb_b 'Number)
             .hsluvToRgb $ Fn HsluvHost $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :hsluv_h :hsluv_l :hsluv_s
           :schema $ quote Trait
-        'KeyboardEventHost $ %{} 'CodeEntry (:doc |)
+        'KeyboardEventHost $ %{} 'CodeEntry
           :code $ quote $ deftrait KeyboardEventHost (:key 'String) (:shiftKey 'Bool)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'Object3DGroupHost $ %{} 'CodeEntry (:doc |)
+        'Object3DGroupHost $ %{} 'CodeEntry
           :code $ quote $ deftrait Object3DGroupHost (:name 'String) (:scale 'quatrefoil.core/VectorCoordinatesHost)
             .add $ Fn quatrefoil.core/Object3DGroupHost quatrefoil.core/Object3DGroupHost $ -> quatrefoil.core/Object3DGroupHost
             .clone $ Fn quatrefoil.core/Object3DGroupHost $ -> quatrefoil.core/Object3DGroupHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :name
           :schema $ quote Trait
-        'PerspectiveCameraHost $ %{} 'CodeEntry (:doc |)
+        'PerspectiveCameraHost $ %{} 'CodeEntry
           :code $ quote $ deftrait PerspectiveCameraHost (requires ThreeCameraHost) (:aspect Number)
             .updateProjectionMatrix $ Fn Self $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :aspect
           :schema $ quote Trait
-        'RectAreaLightUniformsLibHost $ %{} 'CodeEntry (:doc |)
+        'RectAreaLightUniformsLibHost $ %{} 'CodeEntry
           :code $ quote $ deftrait RectAreaLightUniformsLibHost
             .init $ Fn Self $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'RendererXrHost $ %{} 'CodeEntry (:doc |)
+        'RendererXrHost $ %{} 'CodeEntry
           :code $ quote $ deftrait RendererXrHost (:xr 'quatrefoil.core/WebXRManagerHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'ThreeCameraHost $ %{} 'CodeEntry (:doc |)
+        'ThreeCameraHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ThreeCameraHost (requires CameraPositionHost) (:quaternion JsObject)
             .lookAt $ Fn Self JsObject $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'ThreeColorHost $ %{} 'CodeEntry (:doc |)
+        'ThreeColorHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ThreeColorHost
             .setRGB $ Fn Self Number Number Number $ -> Self
             .setHSL $ Fn Self Number Number Number $ -> Self
             .getHex $ Fn Self $ -> Number
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'ThreeVector3Host $ %{} 'CodeEntry (:doc |)
+        'ThreeVector3Host $ %{} 'CodeEntry
           :code $ quote $ deftrait ThreeVector3Host (requires VectorCoordinatesHost)
             .applyQuaternion $ Fn Self JsObject $ -> Self
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'VRButtonHost $ %{} 'CodeEntry (:doc |)
+        'VRButtonHost $ %{} 'CodeEntry
           :code $ quote $ deftrait VRButtonHost
             .createButton $ Fn Self quatrefoil.core/RendererXrHost JsObject $ -> JsObject
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'VectorCoordinatesHost $ %{} 'CodeEntry (:doc |)
+        'VectorCoordinatesHost $ %{} 'CodeEntry
           :code $ quote $ deftrait VectorCoordinatesHost (:x 'Number) (:y 'Number) (:z 'Number)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :x :y :z
           :schema $ quote Trait
-        'ViewerShift $ %{} 'CodeEntry (:doc |)
+        'ViewerShift $ %{} 'CodeEntry
           :code $ quote $ defunion ViewerShift Number Bool
-          :examples $ []
           :schema $ quote UnionDef
-        'WebGLRendererHost $ %{} 'CodeEntry (:doc |)
+        'WebGLRendererHost $ %{} 'CodeEntry
           :code $ quote $ deftrait WebGLRendererHost (requires RendererXrHost)
             .setClearColor $ Fn Self Number Number $ -> Unit
             .setPixelRatio $ Fn Self Number $ -> Unit
@@ -2147,31 +1996,27 @@
               Fn Number (-> Unit) (:features :io :js-ffi :state)
               -> Unit
             .render $ Fn Self JsObject JsObject $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'WebXRManagerHost $ %{} 'CodeEntry (:doc |)
+        'WebXRManagerHost $ %{} 'CodeEntry
           :code $ quote $ deftrait WebXRManagerHost (:enabled 'Bool)
             .getController $ Fn quatrefoil.core/WebXRManagerHost Number $ -> quatrefoil.core/Object3DGroupHost
             .getControllerGrip $ Fn quatrefoil.core/WebXRManagerHost Number $ -> quatrefoil.core/Object3DGroupHost
             .getHand $ Fn quatrefoil.core/WebXRManagerHost Number $ -> quatrefoil.core/Object3DGroupHost
             .getSession $ Fn quatrefoil.core/WebXRManagerHost $ -> (JsNullish quatrefoil.core/XRSessionHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :enabled
           :schema $ quote Trait
-        'XRInputSourceHost $ %{} 'CodeEntry (:doc |)
+        'XRInputSourceHost $ %{} 'CodeEntry
           :code $ quote $ deftrait XRInputSourceHost (:handedness 'String)
             :gamepad $ JsNullish quatrefoil.core/GamepadHost
-          :examples $ []
           :ffi $ {} (:kind :external-object) (:platform :browser)
           :schema $ quote Trait
-        'XRSessionHost $ %{} 'CodeEntry (:doc |)
+        'XRSessionHost $ %{} 'CodeEntry
           :code $ quote $ deftrait XRSessionHost (:inputSources 'JsObject)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'camera-direction-for $ %{} 'CodeEntry (:doc |)
+        'camera-direction-for $ %{} 'CodeEntry
           :code $ quote $ defn camera-direction-for (x y z)
             let
                 v $ js-cast (calcit.js/new THREE/Vector3 x y z) ThreeVector3Host
@@ -2184,18 +2029,15 @@
                   , &unit
                 , &unit
               v3 (v :x) (v :y) (v :z)
-          :examples $ []
           :schema $ quote $ Fn Number Number Number (-> quaternion.vector/V3) (:features :js-ffi :state)
-        'clear-cache! $ %{} 'CodeEntry (:doc |)
+        'clear-cache! $ %{} 'CodeEntry
           :code $ quote $ defn clear-cache! () &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit)
-        'data0 $ %{} 'CodeEntry (:doc |)
+        'data0 $ %{} 'CodeEntry
           :code $ quote $ def data0
             {} (:v1 0) (:v2 0) (:a 0) (:b 0) (:dx 0) (:dy 0)
-          :examples $ []
           :schema $ quote $ Map Tag Number
-        'defcomp $ %{} 'CodeEntry (:doc |)
+        'defcomp $ %{} 'CodeEntry
           :code $ quote $ defmacro defcomp (comp-name params & body)
             ; assert "|expected symbol of comp-name" $ symbol? comp-name
             ; assert "|expected params in list" $ and (list? params) (every? params symbol?)
@@ -2203,32 +2045,27 @@
               quasiquote $ echo "|[Warn] invalid component body for" (quote ~comp-name) (quote ~params)
               quasiquote $ defn ~comp-name (~ params)
                 quatrefoil.schema/Component :name (quote ~comp-name) :tree $ Some $ &let () ~@body
-          :examples $ []
           :schema $ quote $ Macro SyntaxSymbol SyntaxList (& Syntax)
             -> $ Definition Fn
-        'ffi-object $ %{} 'CodeEntry (:doc |)
+        'ffi-object $ %{} 'CodeEntry
           :code $ quote $ defn ffi-object (value) value
-          :examples $ []
           :schema $ quote $ Fn T (-> T) (:generics T) (:features :js-ffi)
-        'gamepad-axis-value $ %{} 'CodeEntry (:doc |)
+        'gamepad-axis-value $ %{} 'CodeEntry
           :code $ quote $ defn gamepad-axis-value (axes index)
             js-number $ .at axes index
-          :examples $ []
           :schema $ quote $ Fn GamepadCollectionHost Number (-> Number) (:features :js-ffi)
-        'gamepad-button-value $ %{} 'CodeEntry (:doc |)
+        'gamepad-button-value $ %{} 'CodeEntry
           :code $ quote $ defn gamepad-button-value (buttons index)
             let
                 btn $ .at buttons index
               if (js-present? btn)
                 (js-cast btn 'quatrefoil.core/GamepadButtonHost) :value
                 , 0
-          :examples $ []
           :schema $ quote $ Fn GamepadCollectionHost Number (-> Number) (:features :js-ffi)
-        'half-pi $ %{} 'CodeEntry (:doc |)
+        'half-pi $ %{} 'CodeEntry
           :code $ quote $ def half-pi (* 0.5 &PI)
-          :examples $ []
           :schema $ quote Number
-        'handle-control-events $ %{} 'CodeEntry (:doc |)
+        'handle-control-events $ %{} 'CodeEntry
           :code $ quote $ defn handle-control-events ()
             start-control-loop! 10 $ fn (elapsed states delta)
               let
@@ -2277,9 +2114,8 @@
                     not= r-delta $ [] 0 0
                   on-control-event r-move r-delta elapsed
                 , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'handle-key-event $ %{} 'CodeEntry (:doc |)
+        'handle-key-event $ %{} 'CodeEntry
           :code $ quote $ defn handle-key-event (event)
             let
                 event-host $ js-cast event 'quatrefoil.core/KeyboardEventHost
@@ -2314,13 +2150,11 @@
                     &* 1 $ cos a
                     , 0 $ &* -1 (sin a)
                 _ &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject (-> Unit) (:features :io :js-ffi :state)
-        'hclx $ %{} 'CodeEntry (:doc |)
+        'hclx $ %{} 'CodeEntry
           :code $ quote $ defn hclx (h c l)
             (js-cast hcl_to_hex (Fn Number Number Number (-> String)))
               , h c l
-          :examples $ []
           :schema $ quote $ Fn Number Number Number (-> String) (:features :js-ffi)
         'hsluvx $ %{} 'CodeEntry
           :doc "|Convert HSLuv to a Three.js numeric color using all three RGB channels."
@@ -2334,7 +2168,6 @@
               .hsluvToRgb conv
               .setRGB color (conv :rgb_r) (conv :rgb_g) (conv :rgb_b)
               .getHex color
-          :examples $ []
           :schema $ quote $ Fn Number Number Number (-> Number) (:features :js-ffi)
         'hslx $ %{} 'CodeEntry
           :doc "|Convert degree/percentage HSL using the original Three.Color algorithm; check host capabilities and the getHex Number result at this boundary."
@@ -2343,9 +2176,8 @@
                 c $ js-cast (calcit.js/new THREE/Color) 'quatrefoil.core/ThreeColorHost
               .setHSL c (/ h 360) (/ s 100) (/ l 100)
               .getHex c
-          :examples $ []
           :schema $ quote $ Fn Number Number Number (-> Number) (:features :js-ffi)
-        'init-controls! $ %{} 'CodeEntry (:doc |)
+        'init-controls! $ %{} 'CodeEntry
           :code $ quote $ defn init-controls! ()
             let
                 renderer $ js-cast @*global-renderer 'quatrefoil.core/RendererXrHost
@@ -2388,9 +2220,8 @@
               .add ctrl-1 $ .clone line
               listen-on-controller! ctrl-0
               listen-on-controller! ctrl-1
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'init-renderer! $ %{} 'CodeEntry (:doc |)
+        'init-renderer! $ %{} 'CodeEntry
           :code $ quote $ defn init-renderer! (canvas-el options)
             .init $ js-cast RectAreaLightUniformsLib $ quote quatrefoil.core/RectAreaLightUniformsLibHost
             let
@@ -2469,14 +2300,12 @@
                     , &unit
                 , &unit
               , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject (Map Tag quatrefoil.schema/PropValue) (-> Unit) (:features :io :js-ffi :state)
-        'js-number $ %{} 'CodeEntry (:doc |)
+        'js-number $ %{} 'CodeEntry
           :code $ quote $ defn js-number (value)
             quatrefoil.util.core/require-decoded $ try-decode-map-as value 'Number
-          :examples $ []
           :schema $ quote $ Fn Input (-> Number) (:generics Input) (:features :js-ffi)
-        'listen-on-controller! $ %{} 'CodeEntry (:doc |)
+        'listen-on-controller! $ %{} 'CodeEntry
           :code $ quote $ defn listen-on-controller! (controller)
             let
                 controller-host $ js-cast controller $ quote quatrefoil.core/ControllerRayHost
@@ -2501,9 +2330,8 @@
                     , &unit
                 , &unit
               , &unit
-          :examples $ []
           :schema $ quote $ Fn Object3DGroupHost (-> Unit) (:features :io :js-ffi :state)
-        'move-viewer-by! $ %{} 'CodeEntry (:doc |)
+        'move-viewer-by! $ %{} 'CodeEntry
           :code $ quote $ defn move-viewer-by! (x0 y0 z0)
             let
                 camera @*global-camera
@@ -2530,9 +2358,8 @@
                   , &unit
                 , &unit
             , &unit
-          :examples $ []
           :schema $ quote $ Fn Number Number Number (-> Unit) (:features :js-ffi :state)
-        'new-lookat-point $ %{} 'CodeEntry (:doc |)
+        'new-lookat-point $ %{} 'CodeEntry
           :code $ quote $ defn new-lookat-point ()
             let
                 camera @*global-camera
@@ -2545,9 +2372,8 @@
                 z2 $ &+ (position :z)
                   &* -4 $ sin @*viewer-angle
               calcit.js/new THREE/Vector3 x2 y2 z2
-          :examples $ []
           :schema $ quote $ Fn (-> JsObject) (:features :js-ffi :state)
-        'read-input $ %{} 'CodeEntry (:doc |)
+        'read-input $ %{} 'CodeEntry
           :code $ quote $ defn read-input (p0)
             let
                 input-source $ js-cast p0 $ quote quatrefoil.core/XRInputSourceHost
@@ -2591,17 +2417,15 @@
                       , None
                   , None
                 , None
-          :examples $ []
           :schema $ quote $ Fn JsObject
             -> $ Option $ Tuple Tag quatrefoil.schema/GamepadEventInfo
             :features :js-ffi :state
-        'refine-strength $ %{} 'CodeEntry (:doc |)
+        'refine-strength $ %{} 'CodeEntry
           :code $ quote $ defn refine-strength (x)
             &* x $ sqrt $ js-number
               js/Math.abs $ &* x 0.02
-          :examples $ []
           :schema $ quote $ Fn Number (-> Number) (:features :js-ffi)
-        'render-canvas! $ %{} 'CodeEntry (:doc |)
+        'render-canvas! $ %{} 'CodeEntry
           :code $ quote $ defn render-canvas! (markup dispatch!) (; js/console.log |render markup) (reset! *proxied-dispatch dispatch!)
             if (js-present? @*global-tree)
               let
@@ -2615,7 +2439,6 @@
             reset! *global-tree markup
             ; .!render @*global-renderer @*global-scene @*global-camera
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (JsNullish quatrefoil.schema/RenderTree) (JsNullish quatrefoil.schema/DispatchFn) (-> Unit) (:features :io :js-ffi :state)
         'render-canvas-with-dispatch! $ %{} 'CodeEntry
           :doc "|Render a Component or Shape with separate state and action decoders for Quatrefoil events."
@@ -2630,7 +2453,6 @@
                     let[] (cursor value) (quatrefoil.cursor/read-state-pair payload)
                       quatrefoil.cursor/DispatchEvent :states cursor $ read-state value
                     quatrefoil.cursor/DispatchEvent :action $ read-action tag payload
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/RenderTree
             Fn (JsNullish quatrefoil.schema/StateValue) (-> S)
             Fn Tag (JsNullish quatrefoil.schema/StateValue) (-> A)
@@ -2638,7 +2460,7 @@
             -> Unit
             :generics S A
             :features :io :js-ffi :state
-        'rotate-viewer-by! $ %{} 'CodeEntry (:doc |)
+        'rotate-viewer-by! $ %{} 'CodeEntry
           :code $ quote $ defn rotate-viewer-by! (x) (swap! *viewer-angle &+ x)
             let
                 camera @*global-camera
@@ -2655,9 +2477,8 @@
                   , &unit
                 , &unit
             , &unit
-          :examples $ []
           :schema $ quote $ Fn Number (-> Unit) (:features :js-ffi :state)
-        'shift-viewer-by! $ %{} 'CodeEntry (:doc |)
+        'shift-viewer-by! $ %{} 'CodeEntry
           :code $ quote $ defn shift-viewer-by! (x)
             match x
               (Number amount)
@@ -2679,9 +2500,8 @@
                   , &unit
                 , &unit
             , &unit
-          :examples $ []
           :schema $ quote $ Fn ViewerShift (-> Unit) (:features :js-ffi :state)
-        'to-viewer-axis $ %{} 'CodeEntry (:doc |)
+        'to-viewer-axis $ %{} 'CodeEntry
           :code $ quote $ defn to-viewer-axis (x y z)
             let
                 length $ sqrt $ + (pow x 2) (pow y 2) (pow z 2)
@@ -2716,22 +2536,20 @@
                     * $ js-number $ js/Math.sin angle
                     negate
               -> from-x (&v+ from-y) (&v+ from-z)
-          :examples $ []
           :schema $ quote $ Fn Number Number Number (-> quaternion.vector/V3) (:features :js-ffi :state)
-        'tween-call $ %{} 'CodeEntry (:doc |)
+        'tween-call $ %{} 'CodeEntry
           :code $ quote $ defn tween-call (n d f)
             &doseq
               i $ range 1 n
               js/setTimeout
                 fn () $ f i
                 * d i
-          :examples $ []
           :schema $ quote $ Fn Number Number
             Fn Number (-> R) (:features :io :js-ffi :state)
             -> Unit
             :generics R
             :features :io :js-ffi :state
-        'tween-move-camera! $ %{} 'CodeEntry (:doc |)
+        'tween-move-camera! $ %{} 'CodeEntry
           :code $ quote $ defn tween-move-camera! (control)
             let
                 camera @*global-camera
@@ -2770,40 +2588,37 @@
                   , &unit
                 , &unit
             , &unit
-          :examples $ []
           :schema $ quote $ Fn CameraControl (-> Unit) (:features :io :js-ffi :state)
-        'xr-input-source-at $ %{} 'CodeEntry (:doc |)
+        'xr-input-source-at $ %{} 'CodeEntry
           :code $ quote $ defn xr-input-source-at (session index)
             .at
               js-cast
                 js/Array.from $ session :inputSources
                 , 'quatrefoil.dsl.object3d-dom/JsArrayHost
               , index
-          :examples $ []
           :schema $ quote $ Fn XRSessionHost Number
             -> $ JsNullish JsObject
             :features :js-ffi
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.core
-          :require
-            quatrefoil.dsl.diff :refer $ diff-tree
-            quatrefoil.dsl.object3d-dom :refer $ build-tree on-canvas-click on-control-event call-event-on-target! on-gamepad-event
-            quatrefoil.util.core :refer $ purify-tree collect-children
-            quatrefoil.dsl.patch :refer $ apply-changes
-            quatrefoil.schema :refer $ Component
-            |three :as THREE
-            quatrefoil.globals :refer $ *global-tree *global-camera *global-renderer *global-time *global-composer *global-scene *proxied-dispatch *viewer-angle *viewer-y-shift
-            |three/examples/jsm/lights/RectAreaLightUniformsLib :refer $ RectAreaLightUniformsLib
-            |three/examples/jsm/postprocessing/EffectComposer :refer $ EffectComposer
-            |three/examples/jsm/postprocessing/RenderPass :refer $ RenderPass
-            |three/addons/webxr/XRControllerModelFactory.js :refer $ XRControllerModelFactory
-            |three/addons/webxr/XRHandModelFactory.js :refer $ XRHandModelFactory
-            touch-control.core :refer $ render-control! control-states start-control-loop! clear-control-loop!
-            quaternion.complex :refer $ &c* &c+
-            quaternion.vector :refer $ &v+ v3
-            |hsluv :refer $ Hsluv
-            |three/addons/webxr/VRButton.js :refer $ VRButton
-            |@quatrefoil/utils :refer $ hcl_to_hex
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.core $ :require
+          quatrefoil.dsl.diff :refer $ diff-tree
+          quatrefoil.dsl.object3d-dom :refer $ build-tree on-canvas-click on-control-event call-event-on-target! on-gamepad-event
+          quatrefoil.util.core :refer $ purify-tree collect-children
+          quatrefoil.dsl.patch :refer $ apply-changes
+          quatrefoil.schema :refer $ Component
+          |three :as THREE
+          quatrefoil.globals :refer $ *global-tree *global-camera *global-renderer *global-time *global-composer *global-scene *proxied-dispatch *viewer-angle *viewer-y-shift
+          |three/examples/jsm/lights/RectAreaLightUniformsLib :refer $ RectAreaLightUniformsLib
+          |three/examples/jsm/postprocessing/EffectComposer :refer $ EffectComposer
+          |three/examples/jsm/postprocessing/RenderPass :refer $ RenderPass
+          |three/addons/webxr/XRControllerModelFactory.js :refer $ XRControllerModelFactory
+          |three/addons/webxr/XRHandModelFactory.js :refer $ XRHandModelFactory
+          touch-control.core :refer $ render-control! control-states start-control-loop! clear-control-loop!
+          quaternion.complex :refer $ &c* &c+
+          quaternion.vector :refer $ &v+ v3
+          |hsluv :refer $ Hsluv
+          |three/addons/webxr/VRButton.js :refer $ VRButton
+          |@quatrefoil/utils :refer $ hcl_to_hex
     'quatrefoil.cursor $ %{} 'FileEntry
       :defs $ {}
         'DispatchEvent $ %{} 'CodeEntry
@@ -2811,13 +2626,11 @@
           :code $ quote $ defenum DispatchEvent (:generics S A)
             :states (List Tag) S
             :action A
-          :examples $ []
           :schema $ quote EnumDef
-        'DispatchTarget $ %{} 'CodeEntry (:doc |)
+        'DispatchTarget $ %{} 'CodeEntry
           :code $ quote $ deftype DispatchTarget quatrefoil.schema/DispatchTarget
-          :examples $ []
           :schema $ quote UnionDef
-        'assoc-state-path $ %{} 'CodeEntry (:doc |)
+        'assoc-state-path $ %{} 'CodeEntry
           :code $ quote $ defn assoc-state-path (states path value)
             match (first path)
               (:none) states
@@ -2835,12 +2648,10 @@
                               {}
                           (:none) ({})
                       assoc states k $ assoc-state-path child tail value
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap (List Tag) (JsNullish quatrefoil.schema/StateValue) (-> quatrefoil.schema/StateMap) (:features :js-ffi)
-        'read-dispatch-target $ %{} 'CodeEntry (:doc |)
+        'read-dispatch-target $ %{} 'CodeEntry
           :code $ quote $ defn read-dispatch-target (raw)
             quatrefoil.util.core/require-decoded $ try-decode-map-as raw quatrefoil.schema/DispatchTarget
-          :examples $ []
           :schema $ quote $ Fn T (-> quatrefoil.schema/DispatchTarget) (:generics T)
         'read-state-pair $ %{} 'CodeEntry
           :doc "|Decode the legacy cursor and value pair, retaining a present nil value."
@@ -2868,11 +2679,10 @@
                       (:none) (raise "|read-state-pair expects a value at index 1")
                 _ $ raise "|read-state-pair expects a pair list"
               raise "|read-state-pair expects a pair list, got nil"
-          :examples $ []
           :schema $ quote $ Fn (JsNullish quatrefoil.schema/StateValue)
             -> $ Tuple (List Tag) (JsNullish quatrefoil.schema/StateValue)
             :features :js-ffi
-        'update-states $ %{} 'CodeEntry (:doc |)
+        'update-states $ %{} 'CodeEntry
           :code $ quote $ defn update-states (store pair)
             let[] (cursor new-state) (read-state-pair pair)
               let
@@ -2887,17 +2697,15 @@
                 assoc store :states $ assoc-state-path states
                   concat cursor $ [] :data
                   , new-state
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap (JsNullish quatrefoil.schema/StateValue) (-> quatrefoil.schema/StateMap) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.cursor
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.cursor
     'quatrefoil.dsl.diff $ %{} 'FileEntry
       :defs $ {}
-        'KeySelector $ %{} 'CodeEntry (:doc |)
+        'KeySelector $ %{} 'CodeEntry
           :code $ quote $ defunion KeySelector (Set quatrefoil.schema/StateKey) (List quatrefoil.schema/StateKey)
-          :examples $ []
           :schema $ quote UnionDef
-        'decode-material-map $ %{} 'CodeEntry (:doc |)
+        'decode-material-map $ %{} 'CodeEntry
           :code $ quote $ defn decode-material-map (value)
             match
               try-decode-map-as value $ quote Unit
@@ -2905,18 +2713,16 @@
                 assert-type ({}) (Map Tag quatrefoil.schema/MaterialValue)
               (:err _)
                 quatrefoil.util.core/require-decoded $ try-decode-map-as value $ Map Tag quatrefoil.schema/MaterialValue
-          :examples $ []
           :schema $ quote $ Fn T
             -> $ Map Tag quatrefoil.schema/MaterialValue
             :generics T
             :open :decode
-        'decode-tag-map $ %{} 'CodeEntry (:doc |)
+        'decode-tag-map $ %{} 'CodeEntry
           :code $ quote $ defn decode-tag-map (value) value
-          :examples $ []
           :schema $ quote $ Fn (Map Tag V)
             -> $ Map Tag V
             :generics V
-        'diff-children $ %{} 'CodeEntry (:doc |)
+        'diff-children $ %{} 'CodeEntry
           :code $ quote $ defn diff-children (prev-children children coord collect!)
             let
                 prev-keys $ keys prev-children
@@ -2950,12 +2756,11 @@
                             diff-tree prev-child child (conj coord k0) collect!
                         (:none) &unit
                     (:none) &unit
-          :examples $ []
           :schema $ quote $ Fn (Map Number quatrefoil.schema/RenderTree) (Map Number quatrefoil.schema/RenderTree) (List Number)
             Fn quatrefoil.schema/ScenePatch $ -> Unit
             -> Unit
             :features :js-ffi
-        'diff-events $ %{} 'CodeEntry (:doc |)
+        'diff-events $ %{} 'CodeEntry
           :code $ quote $ defn diff-events (prev-events events coord collect!)
             let
                 prev-event-names $ keys prev-events
@@ -2969,11 +2774,10 @@
                 not $ empty? removed-events
                 collect! $ quatrefoil.schema/ScenePatch :coord coord :change $ quatrefoil.schema/SceneChange :remove-events removed-events
               , &unit
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/EventHandler) (Map Tag quatrefoil.schema/EventHandler) (List Number)
             Fn quatrefoil.schema/ScenePatch $ -> Unit
             -> Unit
-        'diff-material $ %{} 'CodeEntry (:doc |)
+        'diff-material $ %{} 'CodeEntry
           :code $ quote $ defn diff-material (prev-material material coord collect!)
             if
               not $ &= (get prev-material :kind) (get material :kind)
@@ -3002,7 +2806,6 @@
                   not $ empty? updated-material
                   collect! $ quatrefoil.schema/ScenePatch :coord coord :change $ quatrefoil.schema/SceneChange :update-material updated-material
                 , &unit
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/MaterialValue) (Map Tag quatrefoil.schema/MaterialValue) (List Number)
             Fn quatrefoil.schema/ScenePatch $ -> Unit
             -> Unit
@@ -3027,13 +2830,12 @@
                 , collect!
               assert= @*patches $ [] $ quatrefoil.schema/ScenePatch :coord ([]) :change
                 quatrefoil.schema/SceneChange :update-material $ {} $ :opacity 0.75
-        'diff-params $ %{} 'CodeEntry (:doc |)
+        'diff-params $ %{} 'CodeEntry
           :code $ quote $ defn diff-params (prev-params params coord collect!) &unit
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Map Tag quatrefoil.schema/PropValue) (List Number)
             Fn quatrefoil.schema/ScenePatch $ -> Unit
             -> Unit
-        'diff-tree $ %{} 'CodeEntry (:doc |)
+        'diff-tree $ %{} 'CodeEntry
           :code $ quote $ defn diff-tree (prev-tree tree coord collect!) (; js/console.log |Diffing: coord prev-tree tree)
             if (js-present? prev-tree)
               match prev-tree
@@ -3092,7 +2894,6 @@
                   (quatrefoil.schema/Shape shape)
                     collect! $ quatrefoil.schema/ScenePatch :coord coord :change $ quatrefoil.schema/SceneChange :add-element shape
                 , &unit
-          :examples $ []
           :schema $ quote $ Fn (JsNullish quatrefoil.schema/RenderTree) (JsNullish quatrefoil.schema/RenderTree) (List Number)
             Fn quatrefoil.schema/ScenePatch $ -> Unit
             -> Unit
@@ -3115,7 +2916,7 @@
                   , &unit
               assert= @*patches $ [] $ quatrefoil.schema/ScenePatch :coord ([]) :change
                 quatrefoil.schema/SceneChange :change-position $ [] 2 3 4
-        'select-keys $ %{} 'CodeEntry (:doc |)
+        'select-keys $ %{} 'CodeEntry
           :code $ quote $ defn select-keys (m xs)
             let
                 keys-list $ match xs
@@ -3126,7 +2927,6 @@
                   match (get m x)
                     (:some option-value) (assoc acc x option-value)
                     (:none) acc
-          :examples $ []
           :schema $ quote $ Fn (Map quatrefoil.schema/StateKey V) KeySelector
             -> $ Map quatrefoil.schema/StateKey V
             :generics V
@@ -3147,102 +2947,86 @@
                     [] 1 9
                 assert= |Ada $ .unwrap $ get selected 1
                 assert= None $ get selected 2
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.dsl.diff
-          :require
-            quatrefoil.util.core :refer $ purify-tree
-            quatrefoil.schema :refer $ comp? shape?
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.dsl.diff $ :require
+          quatrefoil.util.core :refer $ purify-tree
+          quatrefoil.schema :refer $ comp? shape?
     'quatrefoil.dsl.object3d-dom $ %{} 'FileEntry
       :defs $ {}
-        '*focused-coord $ %{} 'CodeEntry (:doc |)
+        '*focused-coord $ %{} 'CodeEntry
           :code $ quote $ defref *focused-coord None
-          :examples $ []
           :schema $ quote $ Ref
             Option $ List Number
-        'ArrayLengthHost $ %{} 'CodeEntry (:doc |)
+        'ArrayLengthHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ArrayLengthHost (:length 'Number)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'AxisSetterHost $ %{} 'CodeEntry (:doc |)
+        'AxisSetterHost $ %{} 'CodeEntry
           :code $ quote $ deftrait AxisSetterHost
             .set $ Fn AxisSetterHost Number Number Number $ -> AxisSetterHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'BufferGeometryHost $ %{} 'CodeEntry (:doc |)
+        'BufferGeometryHost $ %{} 'CodeEntry
           :code $ quote $ deftrait BufferGeometryHost
             .setFromPoints $ Fn Self JsObject $ -> JsObject
             .setAttribute $ Fn Self String JsObject $ -> Unit
             .setIndex $ Fn Self quatrefoil.dsl.object3d-dom/ArrayLengthHost $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'CurveHost $ %{} 'CodeEntry (:doc |)
+        'CurveHost $ %{} 'CodeEntry
           :code $ quote $ deftrait CurveHost
             .getPoints $ Fn CurveHost Number $ -> JsObject
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'GeometryAttributeId $ %{} 'CodeEntry (:doc |)
+        'GeometryAttributeId $ %{} 'CodeEntry
           :code $ quote $ defunion GeometryAttributeId String Tag Symbol Number Bool
-          :examples $ []
           :schema $ quote UnionDef
-        'GeometryAttributeWriter $ %{} 'CodeEntry (:doc |)
+        'GeometryAttributeWriter $ %{} 'CodeEntry
           :code $ quote $ deftrait GeometryAttributeWriter
             .setAttribute $ Fn Self String JsObject $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'GeometryIndexWriter $ %{} 'CodeEntry (:doc |)
+        'GeometryIndexWriter $ %{} 'CodeEntry
           :code $ quote $ deftrait GeometryIndexWriter
             .setIndex $ Fn Self quatrefoil.dsl.object3d-dom/ArrayLengthHost $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'GeometryNormalComputer $ %{} 'CodeEntry (:doc |)
+        'GeometryNormalComputer $ %{} 'CodeEntry
           :code $ quote $ deftrait GeometryNormalComputer
             .computeVertexNormals $ Fn GeometryNormalComputer $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'IntersectionHost $ %{} 'CodeEntry (:doc |)
+        'IntersectionHost $ %{} 'CodeEntry
           :code $ quote $ deftrait IntersectionHost (:object 'JsObject)
-          :examples $ []
           :ffi $ {} (:kind :external-object) (:platform :browser)
           :schema $ quote Trait
-        'JsArrayHost $ %{} 'CodeEntry (:doc |)
+        'JsArrayHost $ %{} 'CodeEntry
           :code $ quote $ deftrait JsArrayHost
             .push $ Fn Self JsObject $ -> Number
             .at $ Fn Self Number $ -> (JsNullish JsObject)
             .filter $ Fn Self
               Fn JsObject Number Self (-> Bool) (:features :js-ffi)
               -> Self
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'LightShadowHost $ %{} 'CodeEntry (:doc |)
+        'LightShadowHost $ %{} 'CodeEntry
           :code $ quote $ deftrait LightShadowHost (:bias 'Number)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :bias
           :schema $ quote Trait
-        'MaterialSideHost $ %{} 'CodeEntry (:doc |)
+        'MaterialSideHost $ %{} 'CodeEntry
           :code $ quote $ deftrait MaterialSideHost (:side 'Number)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :side
           :schema $ quote Trait
-        'MeshLineGeometryHost $ %{} 'CodeEntry (:doc |)
+        'MeshLineGeometryHost $ %{} 'CodeEntry
           :code $ quote $ deftrait MeshLineGeometryHost
             .setPoints $ Fn Self JsObject $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'MeshRaycastHost $ %{} 'CodeEntry (:doc |)
+        'MeshRaycastHost $ %{} 'CodeEntry
           :code $ quote $ deftrait MeshRaycastHost
             :raycast $ Fn JsObject quatrefoil.dsl.object3d-dom/JsArrayHost $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :raycast
           :schema $ quote Trait
@@ -3251,71 +3035,61 @@
           :code $ quote $ deftrait ObjectMetadataHost
             :coord $ JsNullish $ List Number
             :event $ JsNullish $ Map Tag quatrefoil.schema/EventHandler
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :coord :event
           :schema $ quote Trait
-        'PointsGeometryHost $ %{} 'CodeEntry (:doc |)
+        'PointsGeometryHost $ %{} 'CodeEntry
           :code $ quote $ deftrait PointsGeometryHost
             .setFromPoints $ Fn PointsGeometryHost JsObject $ -> JsObject
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'RaycasterHost $ %{} 'CodeEntry (:doc |)
+        'RaycasterHost $ %{} 'CodeEntry
           :code $ quote $ deftrait RaycasterHost
             .setFromCamera $ Fn Self JsObject JsObject $ -> Unit
             .intersectObjects $ Fn Self JsObject $ -> quatrefoil.dsl.object3d-dom/JsArrayHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'ShadowFlagsHost $ %{} 'CodeEntry (:doc |)
+        'ShadowFlagsHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ShadowFlagsHost (:castShadow 'Bool) (:receiveShadow 'Bool)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :castShadow :receiveShadow
           :schema $ quote Trait
-        'ShadowLightHost $ %{} 'CodeEntry (:doc |)
+        'ShadowLightHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ShadowLightHost (requires ShadowFlagsHost) (:shadow 'quatrefoil.dsl.object3d-dom/LightShadowHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'Shape2DHost $ %{} 'CodeEntry (:doc |)
+        'Shape2DHost $ %{} 'CodeEntry
           :code $ quote $ deftrait Shape2DHost
             .moveTo $ Fn Self Number Number $ -> Unit
             .lineTo $ Fn Self Number Number $ -> Unit
             .quadraticCurveTo $ Fn Self Number Number Number Number $ -> Unit
             .bezierCurveTo $ Fn Self Number Number Number Number Number Number $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'TextOptionsHost $ %{} 'CodeEntry (:doc |)
+        'TextOptionsHost $ %{} 'CodeEntry
           :code $ quote $ deftrait TextOptionsHost (:font JsObject)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :font
           :schema $ quote Trait
-        'ThreeObjectHost $ %{} 'CodeEntry (:doc |)
+        'ThreeObjectHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ThreeObjectHost
             .add $ Fn Self JsObject $ -> Unit
             .lookAt $ Fn Self Number Number Number $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'TransformHost $ %{} 'CodeEntry (:doc |)
+        'TransformHost $ %{} 'CodeEntry
           :code $ quote $ deftrait TransformHost (:position 'AxisSetterHost) (:rotation 'AxisSetterHost) (:scale 'AxisSetterHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'TreeChildrenHost $ %{} 'CodeEntry (:doc |)
+        'TreeChildrenHost $ %{} 'CodeEntry
           :code $ quote $ deftrait TreeChildrenHost
             .add-by! $ Fn Self Number ThreeObjectHost $ -> Unit
             .remove-by! $ Fn Self Number $ -> Unit
             .replace-by! $ Fn Self Number ThreeObjectHost $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:add-by! |addBy) (:remove-by! |removeBy) (:replace-by! |replaceBy)
           :schema $ quote Trait
-        'build-tree $ %{} 'CodeEntry (:doc |)
+        'build-tree $ %{} 'CodeEntry
           :code $ quote $ defn build-tree (coord tree)
             if (js-present? tree)
               match tree
@@ -3336,9 +3110,8 @@
                       let[] (child-key child) entry $ .add-by! (js-cast object3d quatrefoil.dsl.object3d-dom/TreeChildrenHost) child-key $ three-object child
                     , object3d
               calcit.js/new THREE/Object3D
-          :examples $ []
           :schema $ quote $ Fn (List Number) (JsNullish quatrefoil.schema/RenderTree) (-> JsObject) (:features :js-ffi :state)
-        'call-event-on-target! $ %{} 'CodeEntry (:doc |)
+        'call-event-on-target! $ %{} 'CodeEntry
           :code $ quote $ defn call-event-on-target! (maybe-target event)
             match (hit-coordinate maybe-target)
               (:some coord)
@@ -3362,9 +3135,8 @@
               (:none)
                 do (reset! *focused-coord None) (eprintln "|lose focus")
             , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject js-ffi.browser/EventHost (-> Unit) (:features :io :js-ffi :state)
-        'configure-light-shadow! $ %{} 'CodeEntry (:doc |)
+        'configure-light-shadow! $ %{} 'CodeEntry
           :code $ quote $ defn configure-light-shadow! (object3d bias)
             let
                 light $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowLightHost
@@ -3374,9 +3146,8 @@
                   , :bias
                 , bias
               , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject Number (-> Unit) (:features :js-ffi)
-        'create-ambient-light $ %{} 'CodeEntry (:doc |)
+        'create-ambient-light $ %{} 'CodeEntry
           :code $ quote $ defn create-ambient-light (params position)
             let
                 color $ quatrefoil.util.core/prop-number-or params :color 0xffffff
@@ -3384,9 +3155,8 @@
                 object3d $ calcit.js/new THREE/AmbientLight color intensity
               set-position! object3d position
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value) (-> JsObject) (:features :js-ffi)
-        'create-box-element $ %{} 'CodeEntry (:doc |)
+        'create-box-element $ %{} 'CodeEntry
           :code $ quote $ defn create-box-element (params position rotation scale material event coord)
             let
                 geometry $ calcit.js/new THREE/BoxGeometry (quatrefoil.util.core/prop-number-or params :width 1) (quatrefoil.util.core/prop-number-or params :height 1) (quatrefoil.util.core/prop-number-or params :depth 1)
@@ -3399,7 +3169,6 @@
               calcit.js/set! (metadata-object :coord) coord
               calcit.js/set! (metadata-object :event) event
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value)
             Option $ List Number
             Option quatrefoil.schema/Vec3Value
@@ -3408,7 +3177,7 @@
             List Number
             -> JsObject
             :features :js-ffi
-        'create-buffer-object-element $ %{} 'CodeEntry (:doc |)
+        'create-buffer-object-element $ %{} 'CodeEntry
           :code $ quote $ defn create-buffer-object-element (params position rotation scale material)
             let
                 vertices $ calcit.js/new js/Float32Array $ calcit.js/to-js-data
@@ -3432,14 +3201,13 @@
               set-rotation! object3d rotation
               set-scale! object3d scale
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value)
             Option $ List Number
             Option quatrefoil.schema/Vec3Value
             Map Tag quatrefoil.schema/MaterialValue
             -> JsObject
             :features :js-ffi
-        'create-directional-light $ %{} 'CodeEntry (:doc |)
+        'create-directional-light $ %{} 'CodeEntry
           :code $ quote $ defn create-directional-light (params position)
             let
                 color $ quatrefoil.util.core/prop-number-or params :color 0xffffff
@@ -3449,9 +3217,8 @@
               set-position! object3d position
               js/console.log "|directional light:" object3d
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value) (-> JsObject) (:features :js-ffi)
-        'create-group-element $ %{} 'CodeEntry (:doc |)
+        'create-group-element $ %{} 'CodeEntry
           :code $ quote $ defn create-group-element (params position rotation scale)
             let
                 object3d $ calcit.js/new THREE/Group
@@ -3459,13 +3226,12 @@
               set-rotation! object3d rotation
               set-scale! object3d scale
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value)
             Option $ List Number
             Option quatrefoil.schema/Vec3Value
             -> JsObject
             :features :js-ffi
-        'create-line-element $ %{} 'CodeEntry (:doc |)
+        'create-line-element $ %{} 'CodeEntry
           :code $ quote $ defn create-line-element (params position rotation scale material)
             let
                 points $ &let
@@ -3480,14 +3246,13 @@
               set-rotation! object3d rotation
               set-scale! object3d scale
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value)
             Option $ List Number
             Option quatrefoil.schema/Vec3Value
             Map Tag quatrefoil.schema/MaterialValue
             -> JsObject
             :features :js-ffi
-        'create-line-segments-element $ %{} 'CodeEntry (:doc |)
+        'create-line-segments-element $ %{} 'CodeEntry
           :code $ quote $ defn create-line-segments-element (params position rotation scale material)
             let
                 points $ &let
@@ -3516,14 +3281,13 @@
               set-rotation! object3d rotation
               set-scale! object3d scale
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value)
             Option $ List Number
             Option quatrefoil.schema/Vec3Value
             Map Tag quatrefoil.schema/MaterialValue
             -> JsObject
             :features :js-ffi
-        'create-material $ %{} 'CodeEntry (:doc |)
+        'create-material $ %{} 'CodeEntry
           :code $ quote $ defn create-material (material)
             &let
               kind $ match (get material :kind)
@@ -3548,9 +3312,8 @@
                     , :side
                   quatrefoil.util.core/require-decoded $ try-decode-map-as THREE/DoubleSide $ quote Number
                 , m
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/MaterialValue) (-> JsObject) (:features :js-ffi)
-        'create-mesh-line-element $ %{} 'CodeEntry (:doc |)
+        'create-mesh-line-element $ %{} 'CodeEntry
           :code $ quote $ defn create-mesh-line-element (params position rotation scale material)
             let
                 points $ &let
@@ -3572,7 +3335,6 @@
                   , :raycast
                 js-cast raycast $ Fn JsObject quatrefoil.dsl.object3d-dom/JsArrayHost $ -> Unit
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value)
             Option $ List Number
             Option quatrefoil.schema/Vec3Value
@@ -3614,14 +3376,13 @@
               set-rotation! object3d rotation
               set-scale! object3d scale
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value)
             Option $ List Number
             Option quatrefoil.schema/Vec3Value
             Map Tag quatrefoil.schema/MaterialValue
             -> JsObject
             :features :js-ffi
-        'create-plane-reflector $ %{} 'CodeEntry (:doc |)
+        'create-plane-reflector $ %{} 'CodeEntry
           :code $ quote $ defn create-plane-reflector (params position rotation scale)
             let
                 win $ quatrefoil.util.core/window-metrics
@@ -3636,13 +3397,12 @@
               set-rotation! object3d rotation
               set-scale! object3d scale
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value)
             Option $ List Number
             Option quatrefoil.schema/Vec3Value
             -> JsObject
             :features :js-ffi
-        'create-point-light $ %{} 'CodeEntry (:doc |)
+        'create-point-light $ %{} 'CodeEntry
           :code $ quote $ defn create-point-light (params position)
             let
                 color $ quatrefoil.util.core/prop-number-or params :color 0xffffff
@@ -3652,9 +3412,8 @@
               set-position! object3d position
               configure-light-shadow! object3d -0.005
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value) (-> JsObject) (:features :js-ffi)
-        'create-polyhedron-element $ %{} 'CodeEntry (:doc |)
+        'create-polyhedron-element $ %{} 'CodeEntry
           :code $ quote $ defn create-polyhedron-element (params position rotation scale material)
             let
                 vertices $ calcit.js/to-js-data
@@ -3672,14 +3431,13 @@
               set-rotation! object3d rotation
               set-scale! object3d scale
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value)
             Option $ List Number
             Option quatrefoil.schema/Vec3Value
             Map Tag quatrefoil.schema/MaterialValue
             -> JsObject
             :features :js-ffi
-        'create-rect-area-light $ %{} 'CodeEntry (:doc |)
+        'create-rect-area-light $ %{} 'CodeEntry
           :code $ quote $ defn create-rect-area-light (params position rotation)
             let
                 color $ quatrefoil.util.core/prop-number-or params :color 0xffffff
@@ -3701,12 +3459,11 @@
               set-rotation! object3d rotation
               .add three-obj $ calcit.js/new RectAreaLightHelper object3d
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value)
             Option $ List Number
             -> JsObject
             :features :js-ffi
-        'create-shader-mesh $ %{} 'CodeEntry (:doc |)
+        'create-shader-mesh $ %{} 'CodeEntry
           :code $ quote $ defn create-shader-mesh (attributes params position rotation scale material)
             let
                 geometry $ let
@@ -3719,7 +3476,6 @@
               set-rotation! object3d rotation
               set-scale! object3d scale
               , object3d
-          :examples $ []
           :schema $ quote $ Fn
             List $ Map Tag quatrefoil.schema/AttributeValue
             Map Tag quatrefoil.schema/PropValue
@@ -3729,7 +3485,7 @@
             Map Tag quatrefoil.schema/MaterialValue
             -> JsObject
             :features :js-ffi
-        'create-shape $ %{} 'CodeEntry (:doc |)
+        'create-shape $ %{} 'CodeEntry
           :code $ quote $ defn create-shape (element coord)
             let
                 params $ :params element
@@ -3762,9 +3518,8 @@
                 :shader-mesh $ create-shader-mesh (:attributes element) params position rotation scale material
                 :some-object $ create-some-object params position rotation scale material
                 _ $ do (js/console.warn "|Unknown element" element) (calcit.js/new THREE/Object3D)
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/Shape (List Number) (-> JsObject) (:features :js-ffi :state)
-        'create-shape-element $ %{} 'CodeEntry (:doc |)
+        'create-shape-element $ %{} 'CodeEntry
           :code $ quote $ defn create-shape-element (params position rotation scale material)
             let
                 shape-2d $ &let
@@ -3782,14 +3537,13 @@
               set-rotation! object3d rotation
               set-scale! object3d scale
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value)
             Option $ List Number
             Option quatrefoil.schema/Vec3Value
             Map Tag quatrefoil.schema/MaterialValue
             -> JsObject
             :features :js-ffi
-        'create-some-object $ %{} 'CodeEntry (:doc |)
+        'create-some-object $ %{} 'CodeEntry
           :code $ quote $ defn create-some-object (params position rotation scale material)
             let
                 object3d $ calcit.js/new THREE/Object3D
@@ -3809,14 +3563,13 @@
                   js/console.warn |object-not-loaded-for $ get params :key
                   , &unit
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value)
             Option $ List Number
             Option quatrefoil.schema/Vec3Value
             Map Tag quatrefoil.schema/MaterialValue
             -> JsObject
             :features :js-ffi :state
-        'create-sphere-element $ %{} 'CodeEntry (:doc |)
+        'create-sphere-element $ %{} 'CodeEntry
           :code $ quote $ defn create-sphere-element (params position rotation scale material event coord)
             let
                 geometry $ calcit.js/new THREE/SphereGeometry (quatrefoil.util.core/prop-number-or params :radius 8) (quatrefoil.util.core/prop-number-or params :width-segments 12) (quatrefoil.util.core/prop-number-or params :height-segments 12)
@@ -3829,7 +3582,6 @@
               enable-shadows! object3d
               calcit.js/set! (metadata-object :event) event
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value)
             Option $ List Number
             Option quatrefoil.schema/Vec3Value
@@ -3838,7 +3590,7 @@
             List Number
             -> JsObject
             :features :js-ffi
-        'create-spline-element $ %{} 'CodeEntry (:doc |)
+        'create-spline-element $ %{} 'CodeEntry
           :code $ quote $ defn create-spline-element (params position rotation scale material)
             let
                 points0 $ prop-points-list params :points
@@ -3853,14 +3605,13 @@
               set-rotation! object3d rotation
               set-scale! object3d scale
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value)
             Option $ List Number
             Option quatrefoil.schema/Vec3Value
             Map Tag quatrefoil.schema/MaterialValue
             -> JsObject
             :features :js-ffi
-        'create-spot-light $ %{} 'CodeEntry (:doc |)
+        'create-spot-light $ %{} 'CodeEntry
           :code $ quote $ defn create-spot-light (params position)
             let
                 color $ quatrefoil.util.core/prop-number-or params :color 0xffffff
@@ -3874,9 +3625,8 @@
               set-position! object3d position
               js/console.log |Light: object3d
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value) (-> JsObject) (:features :js-ffi)
-        'create-text-element $ %{} 'CodeEntry (:doc |)
+        'create-text-element $ %{} 'CodeEntry
           :code $ quote $ defn create-text-element (params position rotation scale material)
             let
                 text-opts $ calcit.js/to-js-data params
@@ -3891,14 +3641,13 @@
               set-scale! object3d scale
               enable-shadows! object3d
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value)
             Option $ List Number
             Option quatrefoil.schema/Vec3Value
             Map Tag quatrefoil.schema/MaterialValue
             -> JsObject
             :features :js-ffi
-        'create-torus-element $ %{} 'CodeEntry (:doc |)
+        'create-torus-element $ %{} 'CodeEntry
           :code $ quote $ defn create-torus-element (params position rotation scale material)
             let
                 geometry $ -> $ calcit.js/new THREE/TorusGeometry (quatrefoil.util.core/prop-number-or params :r1 1) (quatrefoil.util.core/prop-number-or params :r2 0.4) (quatrefoil.util.core/prop-number-or params :s1 12) (quatrefoil.util.core/prop-number-or params :s2 48)
@@ -3908,14 +3657,13 @@
               set-position! object3d position
               set-scale! object3d scale
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value)
             Option $ List Number
             Option quatrefoil.schema/Vec3Value
             Map Tag quatrefoil.schema/MaterialValue
             -> JsObject
             :features :js-ffi
-        'create-tube-element $ %{} 'CodeEntry (:doc |)
+        'create-tube-element $ %{} 'CodeEntry
           :code $ quote $ defn create-tube-element (params position rotation scale material)
             let
                 default-fn $ fn (t factor)
@@ -3951,57 +3699,48 @@
               set-rotation! object3d rotation
               set-scale! object3d scale
               , object3d
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (Option quatrefoil.schema/Vec3Value)
             Option $ List Number
             Option quatrefoil.schema/Vec3Value
             Map Tag quatrefoil.schema/MaterialValue
             -> JsObject
             :features :js-ffi
-        'curve-get-points $ %{} 'CodeEntry (:doc |)
+        'curve-get-points $ %{} 'CodeEntry
           :code $ quote $ defn curve-get-points (curve n)
             contract/expect-object |Curve.getPoints $ .getPoints (js-cast curve 'quatrefoil.dsl.object3d-dom/CurveHost) n
-          :examples $ []
           :schema $ quote $ Fn JsObject Number (-> JsObject) (:features :js-ffi)
-        'enable-shadows! $ %{} 'CodeEntry (:doc |)
+        'enable-shadows! $ %{} 'CodeEntry
           :code $ quote $ defn enable-shadows! (object3d)
             let
                 shadow-obj $ js-cast object3d 'quatrefoil.dsl.object3d-dom/ShadowFlagsHost
               calcit.js/set! (shadow-obj :castShadow) true
               calcit.js/set! (shadow-obj :receiveShadow) true
               , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject (-> Unit) (:features :js-ffi)
-        'ffi-object $ %{} 'CodeEntry (:doc |)
+        'ffi-object $ %{} 'CodeEntry
           :code $ quote $ defn ffi-object (x) x
-          :examples $ []
           :schema $ quote $ Fn JsObject (-> JsObject) (:features :js-ffi)
-        'font-resource $ %{} 'CodeEntry (:doc |)
+        'font-resource $ %{} 'CodeEntry
           :code $ quote $ def font-resource (load-font-resource)
-          :examples $ []
           :schema $ quote JsObject
-        'geometry-compute-normals! $ %{} 'CodeEntry (:doc |)
+        'geometry-compute-normals! $ %{} 'CodeEntry
           :code $ quote $ defn geometry-compute-normals! (g)
             .computeVertexNormals $ js-cast g 'GeometryNormalComputer
             , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject (-> Unit) (:features :js-ffi)
-        'geometry-set-attribute! $ %{} 'CodeEntry (:doc |)
+        'geometry-set-attribute! $ %{} 'CodeEntry
           :code $ quote $ defn geometry-set-attribute! (g name attr)
             .setAttribute (js-cast g 'GeometryAttributeWriter) name attr
             , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject String JsObject (-> Unit) (:features :js-ffi)
-        'geometry-set-from-points $ %{} 'CodeEntry (:doc |)
+        'geometry-set-from-points $ %{} 'CodeEntry
           :code $ quote $ defn geometry-set-from-points (g points)
             contract/expect-object |BufferGeometry.setFromPoints $ .setFromPoints (js-cast g 'quatrefoil.dsl.object3d-dom/PointsGeometryHost) points
-          :examples $ []
           :schema $ quote $ Fn JsObject JsObject (-> JsObject) (:features :js-ffi)
-        'geometry-set-index! $ %{} 'CodeEntry (:doc |)
+        'geometry-set-index! $ %{} 'CodeEntry
           :code $ quote $ defn geometry-set-index! (g indices)
             .setIndex (js-cast g 'GeometryIndexWriter) indices
             , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject ArrayLengthHost (-> Unit) (:features :js-ffi)
         'hit-coordinate $ %{} 'CodeEntry
           :doc "|Normalize optional application coordinate metadata on a Three.js intersection into Option<List<Number>>; absence is not a malformed required host field."
@@ -4017,7 +3756,6 @@
                       Some $ quatrefoil.util.core/require-decoded $ try-decode-map-as coord (List Number)
                       , None
                 (:none) None
-          :examples $ []
           :schema $ quote $ Fn JsObject
             -> $ Option $ List Number
             :features :js-ffi
@@ -4031,33 +3769,28 @@
                 (:some metadata)
                   js-present? $ metadata :event
                 (:none) false
-          :examples $ []
           :schema $ quote $ Fn JsObject Number JsArrayHost (-> Bool) (:features :js-ffi)
-        'js-number $ %{} 'CodeEntry (:doc |)
+        'js-number $ %{} 'CodeEntry
           :code $ quote $ defn js-number (value)
             quatrefoil.util.core/require-decoded $ try-decode-map-as value 'Number
-          :examples $ []
           :schema $ quote $ Fn Input (-> Number) (:generics Input) (:features :js-ffi)
-        'load-file $ %{} 'CodeEntry (:doc |)
+        'load-file $ %{} 'CodeEntry
           :code $ quote $ defmacro load-file (filename)
             let
                 path $ str filename
               quasiquote $ include-text ~path
-          :examples $ []
           :schema $ quote $ Macro (Expr String)
             -> $ Expr String
-        'load-font-resource $ %{} 'CodeEntry (:doc |)
+        'load-font-resource $ %{} 'CodeEntry
           :code $ quote $ defn load-font-resource ()
             calcit.js/new Font $ js/JSON.parse $ load-file |assets/hind.json
-          :examples $ []
           :schema $ quote $ Fn (-> JsObject) (:features :js-ffi)
-        'mesh-line-set-points! $ %{} 'CodeEntry (:doc |)
+        'mesh-line-set-points! $ %{} 'CodeEntry
           :code $ quote $ defn mesh-line-set-points! (g points)
             .setPoints (js-cast g MeshLineGeometryHost) points
             , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject JsObject (-> Unit) (:features :js-ffi)
-        'on-canvas-click $ %{} 'CodeEntry (:doc |)
+        'on-canvas-click $ %{} 'CodeEntry
           :code $ quote $ defn on-canvas-click (event)
             let
                 event-host $ js-ffi.browser/mouse-event-host event
@@ -4085,9 +3818,8 @@
                       do (reset! *focused-coord None) (println "|lose focus")
                 , &unit
               , &unit
-          :examples $ []
           :schema $ quote $ Fn js-ffi.browser/EventHost (-> Unit) (:features :io :js-ffi :state)
-        'on-control-event $ %{} 'CodeEntry (:doc |)
+        'on-control-event $ %{} 'CodeEntry
           :code $ quote $ defn on-control-event (move delta elapsed)
             match @*focused-coord
               (:some coord)
@@ -4109,9 +3841,8 @@
                     , &unit
               (:none) (println "|no focused coord to control" nil)
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (List Number) (List Number) Number (-> Unit) (:features :io :js-ffi :state)
-        'on-gamepad-event $ %{} 'CodeEntry (:doc |)
+        'on-gamepad-event $ %{} 'CodeEntry
           :code $ quote $ defn on-gamepad-event (info elapsed)
             match @*focused-coord
               (:some coord)
@@ -4133,9 +3864,8 @@
                     , &unit
               (:none) (println "|no focused coord to control" nil)
             , &unit
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/GamepadEventInfo Number (-> Unit) (:features :io :js-ffi :state)
-        'prop-points-list $ %{} 'CodeEntry (:doc |)
+        'prop-points-list $ %{} 'CodeEntry
           :code $ quote $ defn prop-points-list (params key)
             match (get params key)
               (:some v)
@@ -4151,10 +3881,9 @@
                         _ $ [] 0 0 0
                   _ $ []
               (:none) ([])
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) Tag
             -> $ List $ List Number
-        'prop-segments-list $ %{} 'CodeEntry (:doc |)
+        'prop-segments-list $ %{} 'CodeEntry
           :code $ quote $ defn prop-segments-list (params key)
             match (get params key)
               (:some v)
@@ -4174,15 +3903,13 @@
                         _ $ []
                   _ $ []
               (:none) ([])
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) Tag
             -> $ List $ List (List Number)
-        'push-array! $ %{} 'CodeEntry (:doc |)
+        'push-array! $ %{} 'CodeEntry
           :code $ quote $ defn push-array! (xs x)
             quatrefoil.util.core/require-decoded $ try-decode-map-as
               .push (js-cast xs 'quatrefoil.dsl.object3d-dom/JsArrayHost) x
               , 'Number
-          :examples $ []
           :schema $ quote $ Fn JsObject JsObject (-> Number) (:features :js-ffi)
         'read-vec3 $ %{} 'CodeEntry
           :doc "|Decode a position/scale prop, require exactly three components, and return a fixed-length Number Tuple."
@@ -4198,7 +3925,6 @@
                   = 3 $ count xs
                   let[] (x y z) xs $ [] x y z
                   raise "|[Quatrefoil] expected exactly three Vec3 components"
-          :examples $ []
           :schema $ quote $ Fn Input
             -> $ Tuple Number Number Number
             :generics Input
@@ -4221,7 +3947,7 @@
               :expect-trap "|[Quatrefoil] expected exactly three Vec3 components"
               :name |rejects-four-element-list
               :code $ quote $ read-vec3 ([] 1 2 3 4)
-        'set-geometry-attributes! $ %{} 'CodeEntry (:doc |)
+        'set-geometry-attributes! $ %{} 'CodeEntry
           :code $ quote $ defn set-geometry-attributes! (g attributes)
             &doseq (info attributes)
               let
@@ -4265,12 +3991,11 @@
                         calcit.js/to-js-data buffer $ {} $ :js-array true
                         , size
                 geometry-set-attribute! g name attr
-          :examples $ []
           :schema $ quote $ Fn JsObject
             List $ Map Tag quatrefoil.schema/AttributeValue
             -> Unit
             :features :js-ffi
-        'set-perspective-camera! $ %{} 'CodeEntry (:doc |)
+        'set-perspective-camera! $ %{} 'CodeEntry
           :code $ quote $ defn set-perspective-camera! (params)
             let
                 fov $ quatrefoil.util.core/prop-number-or params :fov 50
@@ -4291,7 +4016,6 @@
                     _ &unit
               reset! *global-camera object3d
               , &unit
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) (-> Unit) (:features :js-ffi :state)
         'set-position! $ %{} 'CodeEntry
           :doc "|Apply an optional position to a three.js object; none leaves the object's own default."
@@ -4299,7 +4023,6 @@
             match position-option
               (:some value) (set-position-value! object value)
               (:none) &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject (Option quatrefoil.schema/Vec3Value) (-> Unit) (:features :js-ffi)
         'set-position-value! $ %{} 'CodeEntry
           :doc "|Set a three.js position from a `:position` prop, a V3 or a list of three numbers."
@@ -4310,7 +4033,6 @@
                   , :position
                 , x y z
             , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject quatrefoil.schema/Vec3Value (-> Unit) (:features :js-ffi)
         'set-rotation! $ %{} 'CodeEntry
           :doc "|Apply an optional rotation to a three.js object; none leaves the object's own default."
@@ -4318,12 +4040,11 @@
             match rotation-option
               (:some value) (set-rotation-value! object value)
               (:none) &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject
             Option $ List Number
             -> Unit
             :features :js-ffi
-        'set-rotation-value! $ %{} 'CodeEntry (:doc |)
+        'set-rotation-value! $ %{} 'CodeEntry
           :code $ quote $ defn set-rotation-value! (object3d rotation)
             if (js-present? rotation)
               let[] (x y z)
@@ -4333,7 +4054,6 @@
                     , :rotation
                   , x y z
             , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject
             JsNullish $ List Number
             -> Unit
@@ -4344,7 +4064,6 @@
             match scale-option
               (:some value) (set-scale-value! object value)
               (:none) &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject (Option quatrefoil.schema/Vec3Value) (-> Unit) (:features :js-ffi)
         'set-scale-value! $ %{} 'CodeEntry
           :doc "|Set a three.js scale from a `:scale` prop, a V3 or a list of three numbers; zero factors are nudged by `scale-zero`."
@@ -4357,21 +4076,18 @@
                 scale-zero y
                 scale-zero z
             , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject quatrefoil.schema/Vec3Value (-> Unit) (:features :js-ffi)
-        'three-object $ %{} 'CodeEntry (:doc |)
+        'three-object $ %{} 'CodeEntry
           :code $ quote $ defn three-object (value) (js-cast value 'quatrefoil.dsl.object3d-dom/ThreeObjectHost)
-          :examples $ []
           :schema $ quote $ Fn T (-> ThreeObjectHost) (:generics T) (:features :js-ffi)
-        'vector3-from-list $ %{} 'CodeEntry (:doc |)
+        'vector3-from-list $ %{} 'CodeEntry
           :code $ quote $ defn vector3-from-list (coordinates)
             calcit.js/new THREE/Vector3
               .unwrap-or (nth coordinates 0) 0
               .unwrap-or (nth coordinates 1) 0
               .unwrap-or (nth coordinates 2) 0
-          :examples $ []
           :schema $ quote $ Fn (List Number) (-> JsObject) (:features :js-ffi)
-        'write-shape-path! $ %{} 'CodeEntry (:doc |)
+        'write-shape-path! $ %{} 'CodeEntry
           :code $ quote $ defn write-shape-path! (s op)
             let
                 shape-host $ js-cast s $ quote quatrefoil.dsl.object3d-dom/Shape2DHost
@@ -4381,82 +4097,71 @@
                 (:quadratic-curve-to x0 y0 x1 y1) (.quadraticCurveTo shape-host x0 y0 x1 y1)
                 (:bezier-curve-to x0 y0 x1 y1 x2 y2) (.bezierCurveTo shape-host x0 y0 x1 y1 x2 y2)
             , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject quatrefoil.schema/ShapePathCommand (-> Unit) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.dsl.object3d-dom
-          :require
-            quatrefoil.util.core :refer $ purify-tree collect-children find-element scale-zero
-            quatrefoil.globals :refer $ *loaded-objects
-            |three :as THREE
-            |three/examples/jsm/geometries/TextGeometry :refer $ TextGeometry
-            quatrefoil.globals :refer $ *global-renderer *global-camera *global-scene *global-tree *proxied-dispatch
-            |three/examples/jsm/helpers/RectAreaLightHelper :refer $ RectAreaLightHelper
-            |three/examples/jsm/objects/Reflector :refer $ Reflector
-            |three/examples/jsm/loaders/FontLoader :refer $ Font
-            |three/examples/jsm/geometries/ParametricGeometry :refer $ ParametricGeometry
-            |meshline :refer $ MeshLineGeometry MeshLineMaterial raycast
-            js-ffi.contract :as contract
-            |@quatrefoil/utils :refer $ make_tube_curve
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.dsl.object3d-dom $ :require
+          quatrefoil.util.core :refer $ purify-tree collect-children find-element scale-zero
+          quatrefoil.globals :refer $ *loaded-objects
+          |three :as THREE
+          |three/examples/jsm/geometries/TextGeometry :refer $ TextGeometry
+          quatrefoil.globals :refer $ *global-renderer *global-camera *global-scene *global-tree *proxied-dispatch
+          |three/examples/jsm/helpers/RectAreaLightHelper :refer $ RectAreaLightHelper
+          |three/examples/jsm/objects/Reflector :refer $ Reflector
+          |three/examples/jsm/loaders/FontLoader :refer $ Font
+          |three/examples/jsm/geometries/ParametricGeometry :refer $ ParametricGeometry
+          |meshline :refer $ MeshLineGeometry MeshLineMaterial raycast
+          js-ffi.contract :as contract
+          |@quatrefoil/utils :refer $ make_tube_curve
     'quatrefoil.dsl.patch $ %{} 'FileEntry
       :defs $ {}
-        'ColorHost $ %{} 'CodeEntry (:doc |)
+        'ColorHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ColorHost
             .set $ Fn quatrefoil.dsl.patch/ColorHost JsObject $ -> quatrefoil.dsl.patch/ColorHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'ColoredMaterialHost $ %{} 'CodeEntry (:doc |)
+        'ColoredMaterialHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ColoredMaterialHost (:color 'quatrefoil.dsl.patch/ColorHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'MaterialHost $ %{} 'CodeEntry (:doc |)
+        'MaterialHost $ %{} 'CodeEntry
           :code $ quote $ deftrait MaterialHost (:opacity 'Number) (:transparent 'Bool) (:needsUpdate 'Bool)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :needsUpdate :opacity :transparent
           :schema $ quote Trait
-        'MeshGeometryHost $ %{} 'CodeEntry (:doc |)
+        'MeshGeometryHost $ %{} 'CodeEntry
           :code $ quote $ deftrait MeshGeometryHost (:geometry 'JsObject)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'MeshLineMaterialHost $ %{} 'CodeEntry (:doc |)
+        'MeshLineMaterialHost $ %{} 'CodeEntry
           :code $ quote $ deftrait MeshLineMaterialHost (:lineWidth 'Number)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :lineWidth
           :schema $ quote Trait
-        'MeshMaterialHost $ %{} 'CodeEntry (:doc |)
+        'MeshMaterialHost $ %{} 'CodeEntry
           :code $ quote $ deftrait MeshMaterialHost (:material 'quatrefoil.dsl.patch/MaterialHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :material
           :schema $ quote Trait
-        'ShaderMaterialHost $ %{} 'CodeEntry (:doc |)
+        'ShaderMaterialHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ShaderMaterialHost (:uniforms 'JsObject) (:fragmentShader 'String) (:vertexShader 'String)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :fragmentShader :uniforms :vertexShader
           :schema $ quote Trait
-        'WireframeMaterialHost $ %{} 'CodeEntry (:doc |)
+        'WireframeMaterialHost $ %{} 'CodeEntry
           :code $ quote $ deftrait WireframeMaterialHost (:wireframe 'Bool)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :wireframe
           :schema $ quote Trait
-        'add-children $ %{} 'CodeEntry (:doc |)
+        'add-children $ %{} 'CodeEntry
           :code $ quote $ defn add-children (target coord op-data)
             &doseq (entry op-data)
               let[] (key tree) entry $ .add-by! (js-cast target quatrefoil.dsl.object3d-dom/TreeChildrenHost) key $ quatrefoil.dsl.object3d-dom/three-object
                 build-tree (conj coord key) tree
-          :examples $ []
           :schema $ quote $ Fn JsObject (List Number)
             Set $ Tuple Number $ JsNullish quatrefoil.schema/Shape
             -> Unit
             :features :js-ffi :state
-        'add-element $ %{} 'CodeEntry (:doc |)
+        'add-element $ %{} 'CodeEntry
           :code $ quote $ defn add-element (target coord op-data)
             match (last coord)
               (:none) (js/console.warn "|Cannot remove by empty coord!")
@@ -4465,9 +4170,8 @@
                     parent $ reach-object3d @*global-scene $ butlast coord
                   .add-by! (js-cast parent quatrefoil.dsl.object3d-dom/TreeChildrenHost) idx $ quatrefoil.dsl.object3d-dom/three-object $ build-tree coord op-data
             , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject (List Number) quatrefoil.schema/RenderTree (-> Unit) (:features :js-ffi :state)
-        'apply-changes $ %{} 'CodeEntry (:doc |)
+        'apply-changes $ %{} 'CodeEntry
           :code $ quote $ defn apply-changes (changes)
             ; js/console.log |changes (count changes) changes
             &doseq (patch changes)
@@ -4494,19 +4198,16 @@
                       , op-data
                   (:add-events _names) (js/console.warn "|Unknown op:" :add-events)
                   (:remove-events _names) (js/console.warn "|Unknown op:" :remove-events)
-          :examples $ []
           :schema $ quote $ Fn (List quatrefoil.schema/ScenePatch) (-> Unit) (:features :io :js-ffi :state)
-        'ffi-object $ %{} 'CodeEntry (:doc |)
+        'ffi-object $ %{} 'CodeEntry
           :code $ quote $ defn ffi-object (x) x
-          :examples $ []
           :schema $ quote $ Fn JsObject (-> JsObject) (:features :js-ffi)
-        'remove-children $ %{} 'CodeEntry (:doc |)
+        'remove-children $ %{} 'CodeEntry
           :code $ quote $ defn remove-children (target coord op-data)
             &doseq (child-key op-data)
               .remove-by! (js-cast target quatrefoil.dsl.object3d-dom/TreeChildrenHost) child-key
-          :examples $ []
           :schema $ quote $ Fn JsObject (List Number) (Set Number) (-> Unit) (:features :js-ffi)
-        'remove-element $ %{} 'CodeEntry (:doc |)
+        'remove-element $ %{} 'CodeEntry
           :code $ quote $ defn remove-element (target coord)
             match (last coord)
               (:none) (js/console.warn "|Cannot remove by empty coord!")
@@ -4515,9 +4216,8 @@
                     parent $ reach-object3d @*global-scene $ butlast coord
                   .remove-by! (js-cast parent quatrefoil.dsl.object3d-dom/TreeChildrenHost) idx
             , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject (List Number) (-> Unit) (:features :js-ffi :state)
-        'remove-material $ %{} 'CodeEntry (:doc |)
+        'remove-material $ %{} 'CodeEntry
           :code $ quote $ defn remove-material (target coord op-data)
             let
                 material $
@@ -4528,9 +4228,8 @@
                   :opacity $ calcit.js/set! (material :opacity) 0.9
                   :transparent $ calcit.js/set! (material :transparent) true
                   _ $ println "|Unknown material prop:" op-data
-          :examples $ []
           :schema $ quote $ Fn JsObject (List Number) (Set Tag) (-> Unit) (:features :io :js-ffi)
-        'replace-element $ %{} 'CodeEntry (:doc |)
+        'replace-element $ %{} 'CodeEntry
           :code $ quote $ defn replace-element (target coord op-data)
             match (last coord)
               (:none) (js/console.warn "|Cannot replace with empty coord!")
@@ -4539,18 +4238,16 @@
                     parent $ reach-object3d @*global-scene $ butlast coord
                   .replace-by! (js-cast parent quatrefoil.dsl.object3d-dom/TreeChildrenHost) idx $ quatrefoil.dsl.object3d-dom/three-object $ build-tree coord op-data
             , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject (List Number) (JsNullish quatrefoil.schema/Shape) (-> Unit) (:features :js-ffi :state)
-        'replace-material $ %{} 'CodeEntry (:doc |)
+        'replace-material $ %{} 'CodeEntry
           :code $ quote $ defn replace-material (target coord op-data)
             calcit.js/set!
                 js-cast target 'quatrefoil.dsl.patch/MeshMaterialHost
                 , :material
               js-cast (create-material op-data) 'quatrefoil.dsl.patch/MaterialHost
             , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject (List Number) (Map Tag quatrefoil.schema/MaterialValue) (-> Unit) (:features :js-ffi)
-        'update-material $ %{} 'CodeEntry (:doc |)
+        'update-material $ %{} 'CodeEntry
           :code $ quote $ defn update-material (target coord op-data)
             let
                 material $
@@ -4609,152 +4306,115 @@
                   _ $ js/console.log "|Unknown param:" param
               calcit.js/set! (material :needsUpdate) true
               , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject (List Number) (Map Tag quatrefoil.schema/MaterialValue) (-> Unit) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.dsl.patch
-          :require
-            quatrefoil.dsl.object3d-dom :refer $ build-tree set-position-value! set-rotation-value! set-scale-value! create-material
-            quatrefoil.util.core :refer $ reach-object3d scale-zero
-            quatrefoil.dsl.object3d-dom :refer $ set-geometry-attributes!
-            quatrefoil.globals :refer $ *global-scene
-            |three :as THREE
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.dsl.patch $ :require
+          quatrefoil.dsl.object3d-dom :refer $ build-tree set-position-value! set-rotation-value! set-scale-value! create-material
+          quatrefoil.util.core :refer $ reach-object3d scale-zero
+          quatrefoil.dsl.object3d-dom :refer $ set-geometry-attributes!
+          quatrefoil.globals :refer $ *global-scene
+          |three :as THREE
     'quatrefoil.globals $ %{} 'FileEntry
       :defs $ {}
-        '*global-camera $ %{} 'CodeEntry (:doc |)
+        '*global-camera $ %{} 'CodeEntry
           :code $ quote $ defref *global-camera (empty-nullish)
-          :examples $ []
           :schema $ quote $ Ref (JsNullish JsObject)
-        '*global-composer $ %{} 'CodeEntry (:doc |)
+        '*global-composer $ %{} 'CodeEntry
           :code $ quote $ defref *global-composer (empty-nullish)
-          :examples $ []
           :schema $ quote $ Ref (JsNullish JsObject)
-        '*global-renderer $ %{} 'CodeEntry (:doc |)
+        '*global-renderer $ %{} 'CodeEntry
           :code $ quote $ defref *global-renderer (empty-nullish)
-          :examples $ []
           :schema $ quote $ Ref (JsNullish JsObject)
-        '*global-scene $ %{} 'CodeEntry (:doc |)
+        '*global-scene $ %{} 'CodeEntry
           :code $ quote $ defref *global-scene (make-global-scene)
-          :examples $ []
           :schema $ quote $ Ref JsObject
-        '*global-time $ %{} 'CodeEntry (:doc |)
+        '*global-time $ %{} 'CodeEntry
           :code $ quote $ defref *global-time 0
-          :examples $ []
           :schema $ quote $ Ref Number
-        '*global-tree $ %{} 'CodeEntry (:doc |)
+        '*global-tree $ %{} 'CodeEntry
           :code $ quote $ defref *global-tree (empty-nullish)
-          :examples $ []
           :schema $ quote $ Ref (JsNullish quatrefoil.schema/RenderTree)
-        '*loaded-objects $ %{} 'CodeEntry (:doc |)
+        '*loaded-objects $ %{} 'CodeEntry
           :code $ quote $ defref *loaded-objects ({})
-          :examples $ []
           :schema $ quote $ Ref (Map Tag JsObject)
-        '*proxied-dispatch $ %{} 'CodeEntry (:doc |)
+        '*proxied-dispatch $ %{} 'CodeEntry
           :code $ quote $ defref *proxied-dispatch (empty-nullish)
-          :examples $ []
           :schema $ quote $ Ref (JsNullish quatrefoil.schema/DispatchFn)
-        '*viewer-angle $ %{} 'CodeEntry (:doc |)
+        '*viewer-angle $ %{} 'CodeEntry
           :code $ quote $ defref *viewer-angle (&/ &PI 2)
-          :examples $ []
           :schema $ quote $ Ref Number
-        '*viewer-y-shift $ %{} 'CodeEntry (:doc |)
+        '*viewer-y-shift $ %{} 'CodeEntry
           :code $ quote $ defref *viewer-y-shift 0
-          :examples $ []
           :schema $ quote $ Ref Number
-        'empty-nullish $ %{} 'CodeEntry (:doc |)
+        'empty-nullish $ %{} 'CodeEntry
           :code $ quote $ defn empty-nullish () nil
-          :examples $ []
           :schema $ quote $ Fn
             -> $ JsNullish T
             :generics T
             :features :js-ffi
-        'make-global-scene $ %{} 'CodeEntry (:doc |)
+        'make-global-scene $ %{} 'CodeEntry
           :code $ quote $ defn make-global-scene () (calcit.js/new THREE/Scene)
-          :examples $ []
           :schema $ quote $ Fn (-> JsObject) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.globals
-          :require $ |three :as THREE
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.globals $ :require (|three :as THREE)
     'quatrefoil.math $ %{} 'FileEntry
       :defs $ {} $ 'rand-around
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defn rand-around (base x)
             let
                 rand-fn $ js-cast rand $ Fn Number (-> Number)
               + base (rand-fn x) (* -0.5 x)
-          :examples $ []
           :schema $ quote $ Fn Number Number (-> Number) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.math
-          :require (|three :as THREE)
-            |@calcit/std :refer $ rand
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.math $ :require (|three :as THREE)
+          |@calcit/std :refer $ rand
     'quatrefoil.schema $ %{} 'FileEntry
       :defs $ {}
-        'AttributeValue $ %{} 'CodeEntry (:doc |)
+        'AttributeValue $ %{} 'CodeEntry
           :code $ quote $ defunion AttributeValue String Tag Symbol Number Bool (List Number)
-          :examples $ []
           :schema $ quote UnionDef
-        'ClickHandler $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ deftype ClickHandler
-            Fn js-ffi.browser/EventHost quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
-          :examples $ []
+        'ClickHandler $ %{} 'CodeEntry $ :code
+          quote $ deftype ClickHandler $ Fn js-ffi.browser/EventHost quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
         'Component $ %{} 'CodeEntry
           :doc "|A named component wrapping an optional render tree. Use defcomp to convert an empty body result to Option :none."
           :code $ quote $ defstruct Component (:name Symbol)
             :tree $ Option quatrefoil.schema/RenderTree
-          :examples $ []
           :schema $ quote StructDef
-        'ControlHandler $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ deftype ControlHandler
-            Fn (List Number) (List Number) Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
-          :examples $ []
-        'CurveFn $ %{} 'CodeEntry (:doc |)
+        'ControlHandler $ %{} 'CodeEntry $ :code
+          quote $ deftype ControlHandler $ Fn (List Number) (List Number) Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+        'CurveFn $ %{} 'CodeEntry
           :code $ quote $ defenum CurveFn (:parametric quatrefoil.schema/ParametricFn) (:tube quatrefoil.schema/TubePointsFn)
-          :examples $ []
           :schema $ quote EnumDef
-        'DispatchFn $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ deftype DispatchFn
-            Fn quatrefoil.schema/DispatchTarget (JsNullish quatrefoil.schema/StateValue) (-> Unit) (:features :io :js-ffi :state)
-          :examples $ []
-        'DispatchTarget $ %{} 'CodeEntry (:doc |)
+        'DispatchFn $ %{} 'CodeEntry $ :code
+          quote $ deftype DispatchFn $ Fn quatrefoil.schema/DispatchTarget (JsNullish quatrefoil.schema/StateValue) (-> Unit) (:features :io :js-ffi :state)
+        'DispatchTarget $ %{} 'CodeEntry
           :code $ quote $ defunion DispatchTarget Tag (List Tag)
-          :examples $ []
           :schema $ quote UnionDef
-        'EventHandler $ %{} 'CodeEntry (:doc |)
+        'EventHandler $ %{} 'CodeEntry
           :code $ quote $ defenum EventHandler (:click quatrefoil.schema/ClickHandler) (:control quatrefoil.schema/ControlHandler) (:gamepad quatrefoil.schema/GamepadHandler)
-          :examples $ []
           :schema $ quote EnumDef
-        'GamepadEventInfo $ %{} 'CodeEntry (:doc |)
+        'GamepadEventInfo $ %{} 'CodeEntry
           :code $ quote $ defstruct GamepadEventInfo (:v1 Number) (:v2 Number) (:a Bool) (:b Bool) (:dx Number) (:dy Number) (:rotation quaternion.vector/V3) (:forward quaternion.vector/V3) (:upward quaternion.vector/V3) (:rightward quaternion.vector/V3)
-          :examples $ []
           :schema $ quote StructDef
-        'GamepadHandler $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ deftype GamepadHandler
-            Fn quatrefoil.schema/GamepadEventInfo Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
-          :examples $ []
-        'MaterialValue $ %{} 'CodeEntry (:doc |)
+        'GamepadHandler $ %{} 'CodeEntry $ :code
+          quote $ deftype GamepadHandler $ Fn quatrefoil.schema/GamepadEventInfo Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+        'MaterialValue $ %{} 'CodeEntry
           :code $ quote $ defunion MaterialValue String Tag Symbol Number Bool (List Number) (Map Tag quatrefoil.schema/UniformValue)
-          :examples $ []
           :schema $ quote UnionDef
-        'ParametricFn $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ deftype ParametricFn
-            Fn Number Number (Option quatrefoil.schema/PropValue)
-              -> $ List Number
-          :examples $ []
-        'PropItem $ %{} 'CodeEntry (:doc |)
+        'ParametricFn $ %{} 'CodeEntry $ :code
+          quote $ deftype ParametricFn $ Fn Number Number (Option quatrefoil.schema/PropValue)
+            -> $ List Number
+        'PropItem $ %{} 'CodeEntry
           :code $ quote $ defunion PropItem String Tag Symbol Number Bool quaternion.vector/V3 quatrefoil.schema/ShapePathCommand (List Number)
-          :examples $ []
           :schema $ quote UnionDef
-        'PropValue $ %{} 'CodeEntry (:doc |)
+        'PropValue $ %{} 'CodeEntry
           :code $ quote $ defunion PropValue String Tag Symbol Number Bool quaternion.vector/V3 quaternion.core/Quaternion quatrefoil.schema/ShapePathCommand quatrefoil.schema/CurveFn quatrefoil.schema/EventHandler (List quatrefoil.schema/PropValue) (Map Tag quatrefoil.schema/PropValue)
-          :examples $ []
           :schema $ quote UnionDef
         'RenderTree $ %{} 'CodeEntry
           :doc "|A render root may be a component or a concrete shape."
           :code $ quote $ defunion RenderTree Component Shape
-          :examples $ []
           :schema $ quote UnionDef
-        'SceneChange $ %{} 'CodeEntry (:doc |)
+        'SceneChange $ %{} 'CodeEntry
           :code $ quote $ defenum SceneChange
             :add-material $ Map Tag quatrefoil.schema/MaterialValue
             :update-material $ Map Tag quatrefoil.schema/MaterialValue
@@ -4771,15 +4431,13 @@
             :change-attributes $ List $ Map Tag quatrefoil.schema/AttributeValue
             :add-events $ Set Tag
             :remove-events $ Set Tag
-          :examples $ []
           :schema $ quote EnumDef
-        'ScenePatch $ %{} 'CodeEntry (:doc |)
+        'ScenePatch $ %{} 'CodeEntry
           :code $ quote $ defstruct ScenePatch
             :coord $ List Number
             :change quatrefoil.schema/SceneChange
-          :examples $ []
           :schema $ quote StructDef
-        'Shape $ %{} 'CodeEntry (:doc |)
+        'Shape $ %{} 'CodeEntry
           :code $ quote $ defstruct Shape (:name Tag)
             :params $ Map Tag quatrefoil.schema/PropValue
             :position $ Option quatrefoil.schema/Vec3Value
@@ -4789,45 +4447,35 @@
             :event $ Map Tag quatrefoil.schema/EventHandler
             :attributes $ List $ Map Tag quatrefoil.schema/AttributeValue
             :children $ Map Number quatrefoil.schema/RenderTree
-          :examples $ []
           :schema $ quote StructDef
-        'ShapePathCommand $ %{} 'CodeEntry (:doc |)
+        'ShapePathCommand $ %{} 'CodeEntry
           :code $ quote $ defenum ShapePathCommand (:move-to Number Number) (:line-to Number Number) (:quadratic-curve-to Number Number Number Number) (:bezier-curve-to Number Number Number Number Number Number)
-          :examples $ []
           :schema $ quote EnumDef
-        'StateKey $ %{} 'CodeEntry (:doc |)
+        'StateKey $ %{} 'CodeEntry
           :code $ quote $ defunion StateKey Tag Number String
-          :examples $ []
           :schema $ quote UnionDef
-        'StateMap $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ deftype StateMap
-            Map quatrefoil.schema/StateKey $ JsNullish quatrefoil.schema/StateValue
-          :examples $ []
-        'StateValue $ %{} 'CodeEntry (:doc |)
+        'StateMap $ %{} 'CodeEntry $ :code
+          quote $ deftype StateMap $ Map quatrefoil.schema/StateKey (JsNullish quatrefoil.schema/StateValue)
+        'StateValue $ %{} 'CodeEntry
           :code $ quote $ defunion StateValue Bool Number String Tag Symbol quaternion.vector/V3
             List $ JsNullish quatrefoil.schema/StateValue
             Map quatrefoil.schema/StateKey $ JsNullish quatrefoil.schema/StateValue
-          :examples $ []
           :schema $ quote UnionDef
-        'TubePointsFn $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ deftype TubePointsFn
-            Fn Number quatrefoil.schema/PropValue $ -> $ List Number
-          :examples $ []
-        'UniformValue $ %{} 'CodeEntry (:doc |)
+        'TubePointsFn $ %{} 'CodeEntry $ :code
+          quote $ deftype TubePointsFn $ Fn Number quatrefoil.schema/PropValue
+            -> $ List Number
+        'UniformValue $ %{} 'CodeEntry
           :code $ quote $ defunion UniformValue String Tag Symbol Number Bool (List Number)
-          :examples $ []
           :schema $ quote UnionDef
         'Vec3Value $ %{} 'CodeEntry
           :doc "|A position/scale representation: a quaternion V3 or a Number List. read-vec3 checks exactly three components; this representation union alone does not prove cardinality."
           :code $ quote $ defunion Vec3Value quaternion.vector/V3 (List Number)
-          :examples $ []
           :schema $ quote UnionDef
-        'comp? $ %{} 'CodeEntry (:doc |)
+        'comp? $ %{} 'CodeEntry
           :code $ quote $ defn comp? (x)
             match x
               (Component _) true
               (Shape _) false
-          :examples $ []
           :schema $ quote $ Fn RenderTree (-> Bool)
         'component-tree $ %{} 'CodeEntry
           :doc "|Expose the inner node in the renderer’s existing nullable tree representation."
@@ -4835,22 +4483,20 @@
             match (:tree component)
               (:some tree) tree
               (:none) nil
-          :examples $ []
           :schema $ quote $ Fn Component
             -> $ JsNullish RenderTree
             :features :js-ffi
-        'shape? $ %{} 'CodeEntry (:doc |)
+        'shape? $ %{} 'CodeEntry
           :code $ quote $ defn shape? (x)
             match x
               (Shape _) true
               (Component _) false
-          :examples $ []
           :schema $ quote $ Fn RenderTree (-> Bool)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.schema
     'quatrefoil.util.core $ %{} 'FileEntry
       :defs $ {}
-        '=seq? $ %{} 'CodeEntry (:doc |)
+        '=seq? $ %{} 'CodeEntry
           :code $ quote $ defn =seq? (xs ys)
             let
                 xs-empty? $ empty? xs
@@ -4859,33 +4505,28 @@
                 identical? (first xs) (first ys)
                 recur (rest xs) (rest ys)
                 , false
-          :examples $ []
           :schema $ quote $ Fn (List T) (List T) (-> Bool) (:generics T)
-        'JsIterableHost $ %{} 'CodeEntry (:doc |)
+        'JsIterableHost $ %{} 'CodeEntry
           :code $ quote $ deftrait JsIterableHost
             .forEach $ Fn Self
               Fn JsObject Number JsObject (-> Unit) (:features :io :js-ffi :state)
               -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'ObjectChildrenHost $ %{} 'CodeEntry (:doc |)
+        'ObjectChildrenHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ObjectChildrenHost (:children 'quatrefoil.util.core/JsIterableHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'ReachableObjectHost $ %{} 'CodeEntry (:doc |)
+        'ReachableObjectHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ReachableObjectHost
             .reachBy $ Fn Self Number $ -> JsObject
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'WindowMetricsHost $ %{} 'CodeEntry (:doc |)
+        'WindowMetricsHost $ %{} 'CodeEntry
           :code $ quote $ deftrait WindowMetricsHost (:innerWidth 'Number) (:innerHeight 'Number) (:devicePixelRatio 'Number)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'collect-children $ %{} 'CodeEntry (:doc |)
+        'collect-children $ %{} 'CodeEntry
           :code $ quote $ defn collect-children (element collect!)
             .forEach
                 js-cast element ObjectChildrenHost
@@ -4895,19 +4536,16 @@
                 collect! child
                 collect-children child collect!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject
             Fn JsObject (-> Unit) (:features :io :js-ffi :state)
             -> Unit
             :features :io :js-ffi :state
-        'ffi-object $ %{} 'CodeEntry (:doc |)
+        'ffi-object $ %{} 'CodeEntry
           :code $ quote $ defn ffi-object (value) value
-          :examples $ []
           :schema $ quote $ Fn JsObject (-> JsObject) (:features :js-ffi)
         'field-option $ %{} 'CodeEntry
           :doc "|Read a field of an untyped map as an Option: a nil map, a missing key and a nil value are all none."
           :code $ quote $ defn field-option (value key) (get value key)
-          :examples $ []
           :schema $ quote $ Fn (Map K V) K
             -> $ Option V
             :generics K V
@@ -4917,9 +4555,8 @@
             match (get value key)
               (:some field-value) field-value
               (:none) default
-          :examples $ []
           :schema $ quote $ Fn (Map K V) K V (-> V) (:generics K V)
-        'find-element $ %{} 'CodeEntry (:doc |)
+        'find-element $ %{} 'CodeEntry
           :code $ quote $ defn find-element (tree coord)
             if (js-present? tree)
               match tree
@@ -4935,11 +4572,10 @@
                           recur child $ rest coord
                         (:none) nil
               if (empty? coord) nil $ raise $ str "|[quatrefoil] missing field " :children
-          :examples $ []
           :schema $ quote $ Fn (JsNullish quatrefoil.schema/RenderTree) (List Number)
             -> $ JsNullish Shape
             :features :js-ffi
-        'prop-bool-or $ %{} 'CodeEntry (:doc |)
+        'prop-bool-or $ %{} 'CodeEntry
           :code $ quote $ defn prop-bool-or (m k default)
             match (get m k)
               (:some v)
@@ -4947,9 +4583,8 @@
                   (Bool b) b
                   _ default
               (:none) default
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) Tag Bool (-> Bool)
-        'prop-list-or $ %{} 'CodeEntry (:doc |)
+        'prop-list-or $ %{} 'CodeEntry
           :code $ quote $ defn prop-list-or (m k default)
             match (get m k)
               (:some v)
@@ -4957,10 +4592,9 @@
                   (List xs) xs
                   _ default
               (:none) default
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) Tag (List quatrefoil.schema/PropValue)
             -> $ List quatrefoil.schema/PropValue
-        'prop-number-or $ %{} 'CodeEntry (:doc |)
+        'prop-number-or $ %{} 'CodeEntry
           :code $ quote $ defn prop-number-or (m k default)
             match (get m k)
               (:some v)
@@ -4968,9 +4602,8 @@
                   (Number n) n
                   _ default
               (:none) default
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) Tag Number (-> Number)
-        'prop-numbers-or $ %{} 'CodeEntry (:doc |)
+        'prop-numbers-or $ %{} 'CodeEntry
           :code $ quote $ defn prop-numbers-or (m k default)
             match (get m k)
               (:some v)
@@ -4982,10 +4615,9 @@
                         _ 0
                   _ default
               (:none) default
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) Tag (List Number)
             -> $ List Number
-        'prop-string-or $ %{} 'CodeEntry (:doc |)
+        'prop-string-or $ %{} 'CodeEntry
           :code $ quote $ defn prop-string-or (m k default)
             match (get m k)
               (:some v)
@@ -4993,9 +4625,8 @@
                   (String s) s
                   _ default
               (:none) default
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) Tag String (-> String)
-        'prop-tag-or $ %{} 'CodeEntry (:doc |)
+        'prop-tag-or $ %{} 'CodeEntry
           :code $ quote $ defn prop-tag-or (m k default)
             match (get m k)
               (:some v)
@@ -5003,9 +4634,8 @@
                   (Tag t) t
                   _ default
               (:none) default
-          :examples $ []
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) Tag Tag (-> Tag)
-        'purify-tree $ %{} 'CodeEntry (:doc |)
+        'purify-tree $ %{} 'CodeEntry
           :code $ quote $ defn purify-tree (tree)
             if (js-nullish? tree) nil $ match tree
               (quatrefoil.schema/Component component)
@@ -5016,11 +4646,10 @@
                     let
                         purified $ purify-tree child
                       if (js-present? purified) (MapEntryDecision :keep key purified) (MapEntryDecision :drop)
-          :examples $ []
           :schema $ quote $ Fn (JsNullish quatrefoil.schema/RenderTree)
             -> $ JsNullish Shape
             :features :js-ffi
-        'reach-object3d $ %{} 'CodeEntry (:doc |)
+        'reach-object3d $ %{} 'CodeEntry
           :code $ quote $ defn reach-object3d (object3d coord)
             match (first coord)
               (:none) object3d
@@ -5032,21 +4661,18 @@
                   if (js-present? next)
                     recur next $ rest coord
                     raise $ str "|reach-object3d: missing child at " cursor
-          :examples $ []
           :schema $ quote $ Fn JsObject (List Number) (-> JsObject) (:features :js-ffi)
         'read-render-tree $ %{} 'CodeEntry
           :doc "|Check a child from the legacy scene Map without reifying or erasing its nominal definition."
           :code $ quote $ defn read-render-tree (value) value
-          :examples $ []
           :schema $ quote $ Fn (JsNullish quatrefoil.schema/RenderTree)
             -> $ JsNullish quatrefoil.schema/RenderTree
             :features :js-ffi
-        'require-decoded $ %{} 'CodeEntry (:doc |)
+        'require-decoded $ %{} 'CodeEntry
           :code $ quote $ defn require-decoded (result)
             match result
               (:ok value) value
               (:err message) (raise message)
-          :examples $ []
           :schema $ quote $ Fn (Result T String) (-> T) (:generics T)
         'require-field $ %{} 'CodeEntry
           :doc "|Read a field of an untyped map that must be present; a nil map, a missing key or a nil value raises with the field name."
@@ -5055,14 +4681,12 @@
               (:some field-value) field-value
               (:none)
                 raise $ str "|missing required field: " key
-          :examples $ []
           :schema $ quote $ Fn (Map K V) K (-> V) (:generics K V)
-        'scale-zero $ %{} 'CodeEntry (:doc |)
+        'scale-zero $ %{} 'CodeEntry
           :code $ quote $ defn scale-zero (x)
             if (&= 0 x) 0.01 x
-          :examples $ []
           :schema $ quote $ Fn Number (-> Number)
-        'state-bool-or $ %{} 'CodeEntry (:doc |)
+        'state-bool-or $ %{} 'CodeEntry
           :code $ quote $ defn state-bool-or (m k default)
             match (get m k)
               (:some v)
@@ -5072,9 +4696,8 @@
                     _ default
                   , default
               (:none) default
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap quatrefoil.schema/StateKey Bool (-> Bool) (:features :js-ffi)
-        'state-map-or $ %{} 'CodeEntry (:doc |)
+        'state-map-or $ %{} 'CodeEntry
           :code $ quote $ defn state-map-or (m k default)
             match (get m k)
               (:some v)
@@ -5084,9 +4707,8 @@
                     _ default
                   , default
               (:none) default
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap quatrefoil.schema/StateKey quatrefoil.schema/StateMap (-> quatrefoil.schema/StateMap) (:features :js-ffi)
-        'state-number-or $ %{} 'CodeEntry (:doc |)
+        'state-number-or $ %{} 'CodeEntry
           :code $ quote $ defn state-number-or (m k default)
             match (get m k)
               (:some v)
@@ -5096,9 +4718,8 @@
                     _ default
                   , default
               (:none) default
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap quatrefoil.schema/StateKey Number (-> Number) (:features :js-ffi)
-        'state-numbers-or $ %{} 'CodeEntry (:doc |)
+        'state-numbers-or $ %{} 'CodeEntry
           :code $ quote $ defn state-numbers-or (m k default)
             match (get m k)
               (:some v)
@@ -5114,11 +4735,10 @@
                     _ default
                   , default
               (:none) default
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap quatrefoil.schema/StateKey (List Number)
             -> $ List Number
             :features :js-ffi
-        'state-string-or $ %{} 'CodeEntry (:doc |)
+        'state-string-or $ %{} 'CodeEntry
           :code $ quote $ defn state-string-or (m k default)
             match (get m k)
               (:some v)
@@ -5128,9 +4748,8 @@
                     _ default
                   , default
               (:none) default
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap quatrefoil.schema/StateKey String (-> String) (:features :js-ffi)
-        'state-tag-or $ %{} 'CodeEntry (:doc |)
+        'state-tag-or $ %{} 'CodeEntry
           :code $ quote $ defn state-tag-or (m k default)
             match (get m k)
               (:some v)
@@ -5140,9 +4759,8 @@
                     _ default
                   , default
               (:none) default
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap quatrefoil.schema/StateKey Tag (-> Tag) (:features :js-ffi)
-        'state-tags-or $ %{} 'CodeEntry (:doc |)
+        'state-tags-or $ %{} 'CodeEntry
           :code $ quote $ defn state-tags-or (m k default)
             match (get m k)
               (:some v)
@@ -5158,14 +4776,12 @@
                     _ default
                   , default
               (:none) default
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap quatrefoil.schema/StateKey (List Tag)
             -> $ List Tag
             :features :js-ffi
-        'window-metrics $ %{} 'CodeEntry (:doc |)
+        'window-metrics $ %{} 'CodeEntry
           :code $ quote $ defn window-metrics () (js-cast js/window WindowMetricsHost)
-          :examples $ []
           :schema $ quote $ Fn (-> WindowMetricsHost) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns quatrefoil.util.core
-          :require $ quatrefoil.schema :refer $ Component Shape comp? shape?
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.util.core $ :require
+          quatrefoil.schema :refer $ Component Shape comp? shape?
