@@ -2019,7 +2019,7 @@
             .addEventListener $ Fn quatrefoil.core/ControllerRayHost String
               Fn JsObject (-> Unit) (:features :io :js-ffi :state)
               -> Unit
-            :rotation $ quote quatrefoil.core/VectorCoordinatesHost
+            :rotation 'quatrefoil.core/VectorCoordinatesHost
           :examples $ []
           :ffi $ {} (:kind :external-object) (:platform :browser)
           :schema $ quote Trait
@@ -2896,6 +2896,7 @@
         'KeySelector $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defunion KeySelector (Set quatrefoil.schema/StateKey) (List quatrefoil.schema/StateKey)
           :examples $ []
+          :schema $ quote UnionDef
         'decode-material-map $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-material-map (value)
             match
@@ -3186,6 +3187,7 @@
         'GeometryAttributeId $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defunion GeometryAttributeId String Tag Symbol Number Bool
           :examples $ []
+          :schema $ quote UnionDef
         'GeometryAttributeWriter $ %{} 'CodeEntry (:doc |)
           :code $ quote $ deftrait GeometryAttributeWriter
             .setAttribute $ Fn Self String JsObject $ -> Unit
@@ -4691,6 +4693,7 @@
         'AttributeValue $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defunion AttributeValue String Tag Symbol Number Bool (List Number)
           :examples $ []
+          :schema $ quote UnionDef
         'ClickHandler $ %{} 'CodeEntry (:doc |)
           :code $ quote $ deftype ClickHandler
             Fn js-ffi.browser/EventHost quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
@@ -4716,6 +4719,7 @@
         'DispatchTarget $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defunion DispatchTarget Tag (List Tag)
           :examples $ []
+          :schema $ quote UnionDef
         'EventHandler $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defenum EventHandler (:click quatrefoil.schema/ClickHandler) (:control quatrefoil.schema/ControlHandler) (:gamepad quatrefoil.schema/GamepadHandler)
           :examples $ []
@@ -4731,6 +4735,7 @@
         'MaterialValue $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defunion MaterialValue String Tag Symbol Number Bool (List Number) (Map Tag quatrefoil.schema/UniformValue)
           :examples $ []
+          :schema $ quote UnionDef
         'ParametricFn $ %{} 'CodeEntry (:doc |)
           :code $ quote $ deftype ParametricFn
             Fn Number Number (Option quatrefoil.schema/PropValue)
@@ -4739,9 +4744,11 @@
         'PropItem $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defunion PropItem String Tag Symbol Number Bool quaternion.vector/V3 quatrefoil.schema/ShapePathCommand (List Number)
           :examples $ []
+          :schema $ quote UnionDef
         'PropValue $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defunion PropValue String Tag Symbol Number Bool quaternion.vector/V3 quaternion.core/Quaternion quatrefoil.schema/ShapePathCommand quatrefoil.schema/CurveFn quatrefoil.schema/EventHandler (List quatrefoil.schema/PropValue) (Map Tag quatrefoil.schema/PropValue)
           :examples $ []
+          :schema $ quote UnionDef
         'RenderTree $ %{} 'CodeEntry
           :doc "|A render root may be a component or a concrete shape."
           :code $ quote $ defunion RenderTree Component Shape
@@ -4791,6 +4798,7 @@
         'StateKey $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defunion StateKey Tag Number String
           :examples $ []
+          :schema $ quote UnionDef
         'StateMap $ %{} 'CodeEntry (:doc |)
           :code $ quote $ deftype StateMap
             Map quatrefoil.schema/StateKey $ JsNullish quatrefoil.schema/StateValue
@@ -4800,6 +4808,7 @@
             List $ JsNullish quatrefoil.schema/StateValue
             Map quatrefoil.schema/StateKey $ JsNullish quatrefoil.schema/StateValue
           :examples $ []
+          :schema $ quote UnionDef
         'TubePointsFn $ %{} 'CodeEntry (:doc |)
           :code $ quote $ deftype TubePointsFn
             Fn Number quatrefoil.schema/PropValue $ -> $ List Number
@@ -4807,6 +4816,7 @@
         'UniformValue $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defunion UniformValue String Tag Symbol Number Bool (List Number)
           :examples $ []
+          :schema $ quote UnionDef
         'Vec3Value $ %{} 'CodeEntry
           :doc "|A position/scale representation: a quaternion V3 or a Number List. read-vec3 checks exactly three components; this representation union alone does not prove cardinality."
           :code $ quote $ defunion Vec3Value quaternion.vector/V3 (List Number)
