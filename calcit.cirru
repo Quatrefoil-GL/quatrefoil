@@ -488,19 +488,22 @@
                 :position $ [] -40 0 0
                 :material $ {} (:kind :mesh-lambert) (:color 0x808080) (:opacity 0.6)
                 :event $ {} $ :click
-                  quatrefoil.schema/EventHandler :click $ fn (e d!) (d! :demo nil)
+                  quatrefoil.schema/EventHandler :click $ fn (e d!)
+                    d! :demo $ quatrefoil.globals/empty-nullish
               sphere $ {} (:radius 8)
                 :position $ [] 10 0 0
                 :material $ {} (:kind :mesh-lambert) (:opacity 0.6) (:color 0x9050c0)
                 :event $ {}
-                  :click $ quatrefoil.schema/EventHandler :click $ fn (e d!) (d! :canvas nil)
+                  :click $ quatrefoil.schema/EventHandler :click $ fn (e d!)
+                    d! :canvas $ quatrefoil.globals/empty-nullish
                   :gamepad $ quatrefoil.schema/EventHandler :gamepad $ fn (info elapsed d!) (js/console.log "|first pad event" info) &unit
               sphere $ {} (:radius 8)
                 :position $ [] 30 0 0
                 :material $ {} (:kind :mesh-lambert) (:opacity 0.6)
                   :color $ hclx 160 80 70
                 :event $ {}
-                  :click $ quatrefoil.schema/EventHandler :click $ fn (e d!) (d! :canvas nil)
+                  :click $ quatrefoil.schema/EventHandler :click $ fn (e d!)
+                    d! :canvas $ quatrefoil.globals/empty-nullish
                   :gamepad $ quatrefoil.schema/EventHandler :gamepad $ fn (info elapsed d!) (js/console.log "|second pad event" info) &unit
               group ({})
                 text $ {} (:text |Quatrefoil) (:size 4) (:depth 2)
@@ -510,7 +513,8 @@
                 :position $ [] -10 20 0
                 :material $ {} (:kind :mesh-basic) (:color 0xffff55) (:opacity 0.8) (:transparent true)
                 :event $ {} $ :click
-                  quatrefoil.schema/EventHandler :click $ fn (e d!) (d! :canvas nil)
+                  quatrefoil.schema/EventHandler :click $ fn (e d!)
+                    d! :canvas $ quatrefoil.globals/empty-nullish
               point-light $ {} (:color 0xffffff) (:intensity 2) (:distance 200)
                 :position $ [] 10 20 10
           :schema $ quote $ Fn (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
@@ -542,7 +546,8 @@
                       :material $ {} (:kind :mesh-lambert) (:opacity 0.6)
                         :color $ hclx 160 80 70
                       :event $ {}
-                        :click $ quatrefoil.schema/EventHandler :click $ fn (e d!) (d! :canvas nil)
+                        :click $ quatrefoil.schema/EventHandler :click $ fn (e d!)
+                          d! :canvas $ quatrefoil.globals/empty-nullish
                         :gamepad $ quatrefoil.schema/EventHandler :gamepad $ fn (info elapsed d!) (js/console.log "|second pad event" info) &unit
               point-light $ {} (:color 0xffffff) (:intensity 2) (:distance 200)
                 :position $ [] 10 20 10
@@ -718,7 +723,8 @@
                     :position $ [] x (* h 0.5) (+ y)
                     :material $ {} (:kind :mesh-lambert) (:color 0x808080) (:opacity 0.6)
                     :event $ {} $ :click
-                      quatrefoil.schema/EventHandler :click $ fn (e d!) (d! :demo nil)
+                      quatrefoil.schema/EventHandler :click $ fn (e d!)
+                        d! :demo $ quatrefoil.globals/empty-nullish
                 []
                   sphere $ {} (:radius 4) (:emissive 0xffffff) (:metalness 0.8) (:color 0x00ff00) (:emissiveIntensity 1) (:roughness 0)
                     :position $ [] 30 30 40
@@ -1503,7 +1509,14 @@
             let
                 hud-fn $ js-cast hud! $ Fn String (JsNullish JsObject) (-> Unit)
               if (js-present? build-errors) (hud-fn |error build-errors)
-                do (hud-fn |ok~ nil) (clear-cache!) (clear-control-loop!) (handle-control-events) (render-app!) (calcit.js/set! js/window.onkeydown handle-key-event) (println "|Code updated.")
+                do
+                  hud-fn |ok~ $ quatrefoil.globals/empty-nullish
+                  clear-cache!
+                  clear-control-loop!
+                  handle-control-events
+                  render-app!
+                  calcit.js/set! js/window.onkeydown handle-key-event
+                  println "|Code updated."
             , &unit
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'render-app! $ %{} 'CodeEntry
@@ -2851,7 +2864,7 @@
                           collect! $ quatrefoil.schema/ScenePatch :coord coord :change $ quatrefoil.schema/SceneChange :replace-element (purify-tree current)
                       (quatrefoil.schema/Shape _)
                         recur (quatrefoil.schema/component-tree previous) tree coord collect!
-                    recur (quatrefoil.schema/component-tree previous) nil coord collect!
+                    recur (quatrefoil.schema/component-tree previous) tree coord collect!
                 (quatrefoil.schema/Shape prev-shape)
                   if (js-present? tree)
                     match tree
@@ -2892,7 +2905,7 @@
               if (js-present? tree)
                 match tree
                   (quatrefoil.schema/Component current)
-                    recur nil (quatrefoil.schema/component-tree current) coord collect!
+                    recur prev-tree (quatrefoil.schema/component-tree current) coord collect!
                   (quatrefoil.schema/Shape shape)
                     collect! $ quatrefoil.schema/ScenePatch :coord coord :change $ quatrefoil.schema/SceneChange :add-element shape
                 , &unit
@@ -3841,7 +3854,7 @@
                             , &unit
                       (:none) &unit
                     , &unit
-              (:none) (println "|no focused coord to control" nil)
+              (:none) (println "|no focused coord to control")
             , &unit
           :schema $ quote $ Fn (List Number) (List Number) Number (-> Unit) (:features :io :js-ffi :state)
         'on-gamepad-event $ %{} 'CodeEntry
@@ -3864,7 +3877,7 @@
                             , &unit
                       (:none) &unit
                     , &unit
-              (:none) (println "|no focused coord to control" nil)
+              (:none) (println "|no focused coord to control")
             , &unit
           :schema $ quote $ Fn quatrefoil.schema/GamepadEventInfo Number (-> Unit) (:features :io :js-ffi :state)
         'prop-points-list $ %{} 'CodeEntry
@@ -4816,7 +4829,7 @@
           :code $ quote $ defn component-tree (component)
             match (:tree component)
               (:some tree) tree
-              (:none) nil
+              (:none) (quatrefoil.globals/empty-nullish)
           :schema $ quote $ Fn Component
             -> $ JsNullish RenderTree
             :features :js-ffi
@@ -4904,8 +4917,9 @@
                         get (:children shape) cursor
                         (:some child)
                           recur child $ rest coord
-                        (:none) nil
-              if (empty? coord) nil $ raise $ str "|[quatrefoil] missing field " :children
+                        (:none) (quatrefoil.globals/empty-nullish)
+              if (empty? coord) (quatrefoil.globals/empty-nullish)
+                raise $ str "|[quatrefoil] missing field " :children
           :schema $ quote $ Fn (JsNullish quatrefoil.schema/RenderTree) (List Number)
             -> $ JsNullish Shape
             :features :js-ffi
@@ -4971,15 +4985,16 @@
           :schema $ quote $ Fn (Map Tag quatrefoil.schema/PropValue) Tag Tag (-> Tag)
         'purify-tree $ %{} 'CodeEntry
           :code $ quote $ defn purify-tree (tree)
-            if (js-nullish? tree) nil $ match tree
-              (quatrefoil.schema/Component component)
-                recur $ quatrefoil.schema/component-tree component
-              (quatrefoil.schema/Shape shape)
-                assoc shape :children $ filter-map-kv (:children shape)
-                  fn (key child)
-                    let
-                        purified $ purify-tree child
-                      if (js-present? purified) (MapEntryDecision :keep key purified) (MapEntryDecision :drop)
+            if (js-nullish? tree) (quatrefoil.globals/empty-nullish)
+              match tree
+                (quatrefoil.schema/Component component)
+                  recur $ quatrefoil.schema/component-tree component
+                (quatrefoil.schema/Shape shape)
+                  assoc shape :children $ filter-map-kv (:children shape)
+                    fn (key child)
+                      let
+                          purified $ purify-tree child
+                        if (js-present? purified) (MapEntryDecision :keep key purified) (MapEntryDecision :drop)
           :schema $ quote $ Fn (JsNullish quatrefoil.schema/RenderTree)
             -> $ JsNullish Shape
             :features :js-ffi
