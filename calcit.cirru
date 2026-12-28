@@ -3,8 +3,8 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |quatrefoil
   :entries $ {} $ :default
-    {} (:init-fn 'quatrefoil.app.main/main!) (:mode :js) (:reload-fn 'quatrefoil.app.main/reload!) (:target :browser)
-      :modules $ [] |touch-control/ |pointed-prompt/ |quaternion/ |js-ffi/
+    {} (:init-fn 'quatrefoil.app.main/main!) (:reload-fn 'quatrefoil.app.main/reload!) (:target :browser)
+      :modules $ []
   :files $ {}
     'quatrefoil.alias $ %{} 'FileEntry
       :defs $ {}
@@ -2818,16 +2818,18 @@
                   fn-type $ Fn quatrefoil.schema/ScenePatch $ -> Unit
                   swap! *patches conj patch
                   , &unit
-                before $ {} (:kind :basic) (:opacity 0.5) (:visible true)
-              diff-material before
-                {} (:kind :basic) (:opacity 0.5) (:visible true)
-                []
-                , collect!
+                before $ assert-type
+                  {} (:kind :basic) (:opacity 0.5) (:visible true)
+                  Map Tag quatrefoil.schema/MaterialValue
+                same $ assert-type
+                  {} (:kind :basic) (:opacity 0.5) (:visible true)
+                  Map Tag quatrefoil.schema/MaterialValue
+                updated $ assert-type
+                  {} (:kind :basic) (:opacity 0.75) (:visible true)
+                  Map Tag quatrefoil.schema/MaterialValue
+              diff-material before same ([]) collect!
               assert= @*patches $ []
-              diff-material before
-                {} (:kind :basic) (:opacity 0.75) (:visible true)
-                []
-                , collect!
+              diff-material before updated ([]) collect!
               assert= @*patches $ [] $ quatrefoil.schema/ScenePatch :coord ([]) :change
                 quatrefoil.schema/SceneChange :update-material $ {} $ :opacity 0.75
         'diff-params $ %{} 'CodeEntry
@@ -4357,6 +4359,310 @@
           :schema $ quote $ Fn (-> JsObject) (:features :js-ffi)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns quatrefoil.globals $ :require (|three :as THREE)
+    'quatrefoil.hooks $ %{} 'FileEntry
+      :defs $ {}
+        'SceneStateSlot $ %{} 'CodeEntry
+          :doc "|Typed cursor-backed local state slot for Quatrefoil 3D components."
+          :code $ quote $ defstruct SceneStateSlot (:generics S) (:impls SceneStateSlotOps) (:value S) (:default S)
+            :cursor $ List Tag
+            :encode $ Fn S $ -> (JsNullish quatrefoil.schema/StateValue)
+          :schema $ quote StructDef
+        'SceneStateSlotImpl $ %{} 'CodeEntry
+          :code $ quote $ defimpl SceneStateSlot SceneStateSlotOps
+            :types $ Value S
+            .get $ fn (self)
+              fn-type $ Fn (SceneStateSlot S) (-> S) (:generics S)
+              :value self
+            .cursor $ fn (self)
+              fn-type $ Fn (SceneStateSlot S)
+                -> $ List Tag
+                :generics S
+              :cursor self
+            .set! $ fn (self d! next-value)
+              fn-type $ Fn (SceneStateSlot S) DispatchFn S (-> Unit) (:generics S) (:features :io :js-ffi :state)
+              let
+                  encode $ :encode self
+                d! (:cursor self) (encode next-value)
+            .update! $ fn (self d! f)
+              fn-type $ Fn (SceneStateSlot S) DispatchFn
+                Fn S $ -> S
+                -> Unit
+                :generics S
+                :features :io :js-ffi :state
+              let
+                  encode $ :encode self
+                  next-value $ f $ :value self
+                d! (:cursor self) (encode next-value)
+            .reset! $ fn (self d!)
+              fn-type $ Fn (SceneStateSlot S) DispatchFn (-> Unit) (:generics S) (:features :io :js-ffi :state)
+              let
+                  encode $ :encode self
+                d! (:cursor self)
+                  encode $ :default self
+          :schema $ quote Impl
+        'SceneStateSlotOps $ %{} 'CodeEntry
+          :doc "|Operations on a typed local scene state slot backed by Quatrefoil's StateMap cursor."
+          :code $ quote $ deftrait SceneStateSlotOps (:types Value)
+            .get $ Fn Self $ -> Self::Value
+            .cursor $ Fn Self $ -> (List Tag)
+            .set! $ Fn Self quatrefoil.schema/DispatchFn Self::Value (-> Unit) (:features :io :js-ffi :state)
+            .update! $ Fn Self quatrefoil.schema/DispatchFn
+              Fn Self::Value $ -> Self::Value
+              -> Unit
+              :features :io :js-ffi :state
+            .reset! $ Fn Self quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+          :schema $ quote Trait
+        'ViewPlugin $ %{} 'CodeEntry
+          :doc "|Simple QuatrefoilPlugin adapter wrapping a concrete RenderTree."
+          :code $ quote $ defstruct ViewPlugin (:impls quatrefoil.schema/QuatrefoilPlugin) (:tree quatrefoil.schema/RenderTree)
+          :schema $ quote StructDef
+        'ViewPluginImpl $ %{} 'CodeEntry
+          :code $ quote $ defimpl ViewPlugin quatrefoil.schema/QuatrefoilPlugin
+            .ui $ fn (self)
+              fn-type $ Fn ViewPlugin $ -> RenderTree
+              :tree self
+          :schema $ quote Impl
+        'bind-states-op $ %{} 'CodeEntry
+          :doc "|Wrap a DispatchFn so cursor updates are routed through a named state action tag (such as :states) while Tag actions pass through."
+          :code $ quote $ defn bind-states-op (d! op)
+            fn (target value)
+              fn-type $ Fn DispatchTarget (JsNullish StateValue) (-> Unit) (:features :io :js-ffi :state)
+              match target
+                (List cursor)
+                  let
+                      cursor-value $ map cursor $ fn (k)
+                        fn-type $ Fn Tag $ -> (JsNullish StateValue)
+                        , k
+                      pair $ assert-type ([] cursor-value value)
+                        List $ JsNullish StateValue
+                    d! op pair
+                (Tag action) (d! action value)
+          :schema $ quote $ Fn DispatchFn Tag (-> DispatchFn) (:features :js-ffi)
+        'dispatch-state! $ %{} 'CodeEntry
+          :doc "|Dispatch a local cursor state update through a Quatrefoil DispatchFn."
+          :code $ quote $ defn dispatch-state! (d! cursor value) (d! cursor value)
+          :schema $ quote $ Fn DispatchFn (List Tag) (JsNullish StateValue) (-> Unit) (:features :io :js-ffi :state)
+        'render-plugin $ %{} 'CodeEntry
+          :doc "|Project any QuatrefoilPlugin into its RenderTree via static monomorphization."
+          :code $ quote $ defn render-plugin (plugin) (.ui plugin)
+          :schema $ quote $ Fn P (-> RenderTree) (:generics P)
+            :where $ P QuatrefoilPlugin
+          :tests $ [] $ %{} 'TestEntry (:name |object3d-transformable-and-plugin-ui)
+            :code $ quote $ let
+                mat $ assert-type
+                  {} (:kind :mesh-lambert) (:color 0x33aa77) (:opacity 0.9)
+                  Map Tag MaterialValue
+                base $ quatrefoil.alias/create-element :sphere ({}) ([])
+                transformed $ -> base
+                  .at-pos $ [] 0 2 0
+                  .with-rotation $ [] 0 1.5 0
+                  .with-scale $ [] 1.5 1.5 1.5
+                  .with-material mat
+                plugin $ ViewPlugin :tree transformed
+                rendered $ render-plugin plugin
+                boxed $ dyn:box plugin quatrefoil.schema/QuatrefoilPlugin
+                dyn-rendered $ .ui boxed
+              assert=
+                Some $ [] 0 2 0
+                :position transformed
+              assert=
+                Some $ [] 0 1.5 0
+                :rotation transformed
+              assert=
+                Some $ [] 1.5 1.5 1.5
+                :scale transformed
+              assert= mat $ :material transformed
+              assert= transformed rendered
+              assert= transformed dyn-rendered
+        'use-number $ %{} 'CodeEntry
+          :doc "|Create a Number SceneStateSlot at (>> states key)."
+          :code $ quote $ defn use-number (states key default)
+            use-state states key default
+              fn (raw)
+                fn-type $ Fn (JsNullish StateValue) (-> Number) (:features :js-ffi)
+                if (js-present? raw)
+                  match raw
+                    (Number v) v
+                    _ default
+                  , default
+              fn (v)
+                fn-type $ Fn Number $ -> (JsNullish StateValue)
+                , v
+          :schema $ quote $ Fn StateMap Tag Number
+            -> $ SceneStateSlot Number
+            :features :js-ffi
+        'use-state $ %{} 'CodeEntry
+          :doc "|Create a typed SceneStateSlot<S> at (>> states key) with explicit StateValue decoder and encoder."
+          :code $ quote $ defn use-state (states key default decode encode)
+            let
+                branch $ >> states key
+                cursor $ state-tags-or branch :cursor $ [] key
+                current $ match (get branch :data)
+                  (:some raw) (decode raw)
+                  (:none) default
+              SceneStateSlot :value current :default default :cursor cursor :encode encode
+          :schema $ quote $ Fn StateMap Tag S
+            Fn (JsNullish StateValue) (-> S) (:features :js-ffi)
+            Fn S $ -> $ JsNullish StateValue
+            -> $ SceneStateSlot S
+            :generics S
+            :features :js-ffi
+        'use-toggle $ %{} 'CodeEntry
+          :doc "|Create a Bool SceneStateSlot at (>> states key)."
+          :code $ quote $ defn use-toggle (states key default)
+            use-state states key default
+              fn (raw)
+                fn-type $ Fn (JsNullish StateValue) (-> Bool) (:features :js-ffi)
+                if (js-present? raw)
+                  match raw
+                    (Bool v) v
+                    _ default
+                  , default
+              fn (v)
+                fn-type $ Fn Bool $ -> (JsNullish StateValue)
+                , v
+          :schema $ quote $ Fn StateMap Tag Bool
+            -> $ SceneStateSlot Bool
+            :features :js-ffi
+          :tests $ [] $ %{} 'TestEntry (:name |scene-state-slot-toggle-and-number)
+            :code $ quote $ let
+                *store $ assert-type
+                  ref $ assert-type
+                    {} $ :states $ {}
+                    , StateMap
+                  Ref StateMap
+                raw-d! $ fn (target value)
+                  fn-type $ Fn DispatchTarget (JsNullish StateValue) (-> Unit) (:features :io :js-ffi :state)
+                  match target
+                    (Tag op)
+                      if (= op :states)
+                        do (swap! *store quatrefoil.cursor/update-states value) &unit
+                        , &unit
+                    (List cursor)
+                      let
+                          cursor-value $ map cursor $ fn (k)
+                            fn-type $ Fn Tag $ -> (JsNullish StateValue)
+                            , k
+                          pair $ assert-type ([] cursor-value value)
+                            List $ JsNullish StateValue
+                        swap! *store quatrefoil.cursor/update-states pair
+                        , &unit
+                d! $ bind-states-op raw-d! :states
+                states0 $ quatrefoil.util.core/state-map-or @*store :states $ {}
+                toggle0 $ use-toggle states0 :visible false
+              assert= false $ .get toggle0
+              assert= ([] :visible) (.cursor toggle0)
+              .set! toggle0 d! true
+              let
+                  states1 $ quatrefoil.util.core/state-map-or @*store :states $ {}
+                  toggle1 $ use-toggle states1 :visible false
+                assert= true $ .get toggle1
+                .update! toggle1 d! $ fn (v)
+                  fn-type $ Fn Bool $ -> Bool
+                  not v
+              let
+                  states2 $ quatrefoil.util.core/state-map-or @*store :states $ {}
+                  toggle2 $ use-toggle states2 :visible false
+                assert= false $ .get toggle2
+                .set! toggle2 d! true
+                .reset! toggle2 d!
+              let
+                  states3 $ quatrefoil.util.core/state-map-or @*store :states $ {}
+                  toggle3 $ use-toggle states3 :visible false
+                  num0 $ use-number states3 :speed 1.5
+                assert= false $ .get toggle3
+                assert= 1.5 $ .get num0
+                .update! num0 d! $ fn (n)
+                  fn-type $ Fn Number $ -> Number
+                  &+ n 2.5
+              let
+                  states4 $ quatrefoil.util.core/state-map-or @*store :states $ {}
+                  num1 $ use-number states4 :speed 1.5
+                assert= 4 $ .get num1
+                .reset! num1 d!
+              let
+                  states5 $ quatrefoil.util.core/state-map-or @*store :states $ {}
+                  num2 $ use-number states5 :speed 1.5
+                assert= 1.5 $ .get num2
+        'use-vec3 $ %{} 'CodeEntry
+          :doc "|Create a 3D [x y z] (List Number) SceneStateSlot at (>> states key), decoding both 3-element lists and quaternion V3 values."
+          :code $ quote $ defn use-vec3 (states key default)
+            use-state states key default
+              fn (raw)
+                fn-type $ Fn (JsNullish StateValue)
+                  -> $ List Number
+                  :features :js-ffi
+                if (js-present? raw)
+                  match raw
+                    (quaternion.vector/V3 vec)
+                      match vec $
+                        :v3 x y z
+                        [] x y z
+                    (List xs)
+                      if
+                        = 3 $ count xs
+                        map xs $ fn (x)
+                          if (js-present? x)
+                            match x
+                              (Number n) n
+                              _ 0
+                            , 0
+                        , default
+                    _ default
+                  , default
+              fn (v)
+                fn-type $ Fn (List Number)
+                  -> $ JsNullish StateValue
+                map v $ fn (n)
+                  fn-type $ Fn Number $ -> (JsNullish StateValue)
+                  , n
+          :schema $ quote $ Fn StateMap Tag (List Number)
+            -> $ SceneStateSlot $ List Number
+            :features :js-ffi
+          :tests $ [] $ %{} 'TestEntry (:name |vec3-slot-updates-and-decodes-v3)
+            :code $ quote $ let
+                *store $ assert-type
+                  ref $ assert-type
+                    {} $ :states $ {}
+                    , StateMap
+                  Ref StateMap
+                d! $ fn (target value)
+                  fn-type $ Fn DispatchTarget (JsNullish StateValue) (-> Unit) (:features :io :js-ffi :state)
+                  match target
+                    (List cursor)
+                      let
+                          cursor-value $ map cursor $ fn (k)
+                            fn-type $ Fn Tag $ -> (JsNullish StateValue)
+                            , k
+                          pair $ assert-type ([] cursor-value value)
+                            List $ JsNullish StateValue
+                        swap! *store quatrefoil.cursor/update-states pair
+                        , &unit
+                    (Tag _op) &unit
+                states0 $ quatrefoil.util.core/state-map-or @*store :states $ {}
+                pos0 $ use-vec3 states0 :pos $ [] 0 1 0
+              assert= ([] 0 1 0) (.get pos0)
+              assert= ([] :pos) (.cursor pos0)
+              .set! pos0 d! $ [] 3 4 5
+              let
+                  states1 $ quatrefoil.util.core/state-map-or @*store :states $ {}
+                  pos1 $ use-vec3 states1 :pos $ [] 0 1 0
+                assert= ([] 3 4 5) (.get pos1)
+                dispatch-state! d! (.cursor pos1) (quaternion.vector/v3 7 8 9)
+              let
+                  states2 $ quatrefoil.util.core/state-map-or @*store :states $ {}
+                  pos2 $ use-vec3 states2 :pos $ [] 0 1 0
+                assert= ([] 7 8 9) (.get pos2)
+                .reset! pos2 d!
+              let
+                  states3 $ quatrefoil.util.core/state-map-or @*store :states $ {}
+                  pos3 $ use-vec3 states3 :pos $ [] 0 1 0
+                assert= ([] 0 1 0) (.get pos3)
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns quatrefoil.hooks $ :require
+          quatrefoil.core :refer $ >>
+          quatrefoil.schema :refer $ DispatchFn DispatchTarget MaterialValue Object3DTransformable QuatrefoilPlugin RenderTree Shape StateMap StateValue Vec3Value
+          quatrefoil.util.core :refer $ state-tags-or
     'quatrefoil.math $ %{} 'FileEntry
       :defs $ {} $ 'rand-around
         %{} 'CodeEntry
@@ -4401,6 +4707,14 @@
         'MaterialValue $ %{} 'CodeEntry
           :code $ quote $ defunion MaterialValue String Tag Symbol Number Bool (List Number) (Map Tag quatrefoil.schema/UniformValue)
           :schema $ quote UnionDef
+        'Object3DTransformable $ %{} 'CodeEntry
+          :doc "|Fluent immutable 3D scene transform and material modifiers for Object3D elements."
+          :code $ quote $ deftrait Object3DTransformable
+            .at-pos $ Fn Self quatrefoil.schema/Vec3Value $ -> Self
+            .with-rotation $ Fn Self (List Number) (-> Self)
+            .with-scale $ Fn Self quatrefoil.schema/Vec3Value $ -> Self
+            .with-material $ Fn Self (Map Tag quatrefoil.schema/MaterialValue) (-> Self)
+          :schema $ quote Trait
         'ParametricFn $ %{} 'CodeEntry $ :code
           quote $ deftype ParametricFn $ Fn Number Number (Option quatrefoil.schema/PropValue)
             -> $ List Number
@@ -4410,6 +4724,11 @@
         'PropValue $ %{} 'CodeEntry
           :code $ quote $ defunion PropValue String Tag Symbol Number Bool quaternion.vector/V3 quaternion.core/Quaternion quatrefoil.schema/ShapePathCommand quatrefoil.schema/CurveFn quatrefoil.schema/EventHandler (List quatrefoil.schema/PropValue) (Map Tag quatrefoil.schema/PropValue)
           :schema $ quote UnionDef
+        'QuatrefoilPlugin $ %{} 'CodeEntry
+          :doc "|Uniform 3D view projection trait for reusable Quatrefoil gizmos, controls, and stateful plugins. Object-safe for (Dyn QuatrefoilPlugin)."
+          :code $ quote $ deftrait QuatrefoilPlugin
+            .ui $ Fn Self $ -> quatrefoil.schema/RenderTree
+          :schema $ quote Trait
         'RenderTree $ %{} 'CodeEntry
           :doc "|A render root may be a component or a concrete shape."
           :code $ quote $ defunion RenderTree Component Shape
@@ -4438,7 +4757,7 @@
             :change quatrefoil.schema/SceneChange
           :schema $ quote StructDef
         'Shape $ %{} 'CodeEntry
-          :code $ quote $ defstruct Shape (:name Tag)
+          :code $ quote $ defstruct Shape (:impls Object3DTransformable) (:name Tag)
             :params $ Map Tag quatrefoil.schema/PropValue
             :position $ Option quatrefoil.schema/Vec3Value
             :scale $ Option quatrefoil.schema/Vec3Value
@@ -4448,6 +4767,21 @@
             :attributes $ List $ Map Tag quatrefoil.schema/AttributeValue
             :children $ Map Number quatrefoil.schema/RenderTree
           :schema $ quote StructDef
+        'ShapeObject3DTransformable $ %{} 'CodeEntry
+          :code $ quote $ defimpl Shape Object3DTransformable
+            .at-pos $ fn (self pos)
+              fn-type $ Fn Shape Vec3Value $ -> Shape
+              assoc self :position $ Some pos
+            .with-rotation $ fn (self rot)
+              fn-type $ Fn Shape (List Number) (-> Shape)
+              assoc self :rotation $ Some rot
+            .with-scale $ fn (self sc)
+              fn-type $ Fn Shape Vec3Value $ -> Shape
+              assoc self :scale $ Some sc
+            .with-material $ fn (self mat)
+              fn-type $ Fn Shape (Map Tag MaterialValue) (-> Shape)
+              assoc self :material mat
+          :schema $ quote Impl
         'ShapePathCommand $ %{} 'CodeEntry
           :code $ quote $ defenum ShapePathCommand (:move-to Number Number) (:line-to Number Number) (:quadratic-curve-to Number Number Number Number) (:bezier-curve-to Number Number Number Number Number Number)
           :schema $ quote EnumDef

@@ -1,5 +1,20 @@
 # Quatrefoil
 
+## 0.4.0 / Calcit >=0.80.6
+
+开发和构建配对 Calcit `>=0.80.6`（当前验证 `0.80.7`）与 `@calcit/procs` `0.80.7`，保留原有全部 3D 渲染、事件与状态合同，并新增静态多态与类型化局部状态接口：
+
+- **`quatrefoil.schema/Object3DTransformable`**（已为 `quatrefoil.schema/Shape` 实现）：提供不可变链式 3D 变换与材质修饰 `.at-pos`、`.with-rotation`、`.with-scale`、`.with-material`：
+  ```cirru
+  -> (sphere $ {})
+    .at-pos $ [] 0 2 0
+    .with-rotation $ [] 0 1.5 0
+    .with-scale $ [] 1.5 1.5 1.5
+    .with-material $ {} (:kind :mesh-lambert) (:color 0x33aa77)
+  ```
+- **`quatrefoil.schema/QuatrefoilPlugin`**（对象安全，支持静态 `:where` 单态化与 `(Dyn QuatrefoilPlugin)` 装箱）：通过 `.ui` 将可复用 3D 控件、gizmo 或插件统一投影为 `quatrefoil.schema/RenderTree`；`quatrefoil.hooks` 提供 `ViewPlugin` 与 `render-plugin`。
+- **`quatrefoil.hooks`**：基于 `StateMap` 与 `>>` 游标提供类型化局部状态槽 `SceneStateSlot<S>`（实现 `SceneStateSlotOps`：`.get`、`.cursor`、`.set!`、`.update!`、`.reset!`），以及 `use-state`、`use-toggle`、`use-number`、`use-vec3`（支持 `[x y z]` 与 `quaternion.vector/V3`）、`bind-states-op` 与 `dispatch-state!`。
+
 ## 0.3.16 / Calcit 0.62.0-alpha.5
 
 开发和构建请配对 Calcit 与 `@calcit/procs` 0.62.0-alpha.5，重新安装依赖并生成 JS。依赖使用 Touch Control 0.0.57、Pointed Prompt 0.0.44、Quaternion 0.2.40 和 JS-FFI 0.2.44；渲染和事件合同保持。
